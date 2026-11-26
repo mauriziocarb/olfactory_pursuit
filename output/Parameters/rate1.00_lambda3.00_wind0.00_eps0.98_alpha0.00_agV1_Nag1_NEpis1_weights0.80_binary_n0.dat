@@ -1,0 +1,6 @@
+# Random seed, Rate, Lambda, Diff, Wind, Epsilon, agents' parameters and then source position
+10
+1  3  3  0  0.98
+1  3  3  0  0.98
+0  28  19
+0  0  25  25  0.8  9
