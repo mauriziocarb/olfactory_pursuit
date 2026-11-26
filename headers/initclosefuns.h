@@ -1,25 +1,20 @@
 //Initialize Belief field
 void init_belief(double *p){
-  double fac;
-  int i,j,s,iag=0;
-  int Itm, Jtm, k;
+  int i,j,s;
   double *a,appo; //pert=0.;
 
     appo = 0.;
     for(i=0;i<NX;i++){
       for(j=0;j<NY;j++){
-	  Itm = (i == 0) ? 0 : (i == NX-1) ? 2 : 1;
-	  Jtm = (j == 0) ? 0 : (j == NY-1) ? 2 : 1;
-	  k = Itm + 3*Jtm;
-        for(s=0;s<Nactions+1;s++){
-            p[(Nactions+1)*(NY*i+j)+s] = p_inv[k][s]/NS;
-            appo+=p[(Nactions+1)*(NY*i+j)+s];
+        for(s=0;s<Nactions_src;s++){
+            p[Nactions_src*(NY*i+j)+s] = inv_prob[s]/(1.*NS);
+            appo+=p[Nactions_src*(NY*i+j)+s];
           }
+       }
     }
-  }
 
   appo = 1./appo;
-  for(a=p;a<p+NS*(Nactions+1);++a) *a *= appo;
+  for(a=p;a<p+NS*Nactions_src;++a) *a *= appo;
 
 }
 
@@ -76,7 +71,8 @@ void init_problem(){
   int iag,temp0,temp1,temp2,temp3,temp4,iread,V_agent;
   double Rate,Diff,Tau,Wind,Lambda,Epsilon,Alpha;
   double M_Rate,M_Diff,M_Tau,M_Wind,M_Lambda,M_Epsilon,M_Alpha;
-  FILE *fpara;
+  double S_Taup, S_Dr;
+  FILE *fpara, *fpara_RT;
   string fname; 
 
   //Parameters file
@@ -209,73 +205,98 @@ avg_r4 = (double *) malloc(2*sizeof(double));
   }
 
   //Set possible moves
-  step=(vec2d *) malloc((Nactions+1)*sizeof(vec2d));
+  //source
+  step_src = (vec2d *) malloc(Nactions_src*sizeof(vec2d));
+  int k=0;
+  for(int i=-1;i<2;i++){
+   for(int j=-1;j<2;j++){
+    step_src[k].x= DX*i;
+    step_src[k].y= DX*j;
+    k+=1;
+   }
+  }
+//agent
+  step = (vec2d *) malloc(Nactions_agt*sizeof(vec2d));
+#ifndef DIAG
   step[0].x= DX;step[0].y=0; //right
   step[1].x= -DX;step[1].y=0; //left
   step[2].x= 0;step[2].y= DX; //up
   step[3].x= 0;step[3].y= -DX; //down
-  step[4].x= 0;step[4].y=0; //stay (only for the source)
+#else
+  step = step_src;
+#endif
 
   //Initialize likelihood
   init_likelihood(0); //0 indicates the first agent -- possible because all agents have the same model
   
-  //Allocate shared belief
-  belief     =(double *) malloc(sizeof(double)*NS*(Nactions+1));
-  prop_belief=(double *) malloc(sizeof(double)*NS*(Nactions+1));
-  
-  
-#ifdef IC_FROM_FILE
-  source_IC =(double *) malloc(sizeof(double)*50000*3);
-  Read_pointer_bin("../../test_init_previous.bin",source_IC,50000*3);
-  printf("%f %f %f\n",source_IC[0],source_IC[1],source_IC[2]);
-#endif
 
+
+
+
+  //Allocate shared belief
+  belief      = (double *) malloc(sizeof(double)*NS*Nactions_src);
+  prop_belief = (double *) malloc(sizeof(double)*NS*Nactions_src);
+  belief_marginal_rS=(double *) malloc(sizeof(double)*NS*1);
+  belief_marginal_uS=(double *) malloc(sizeof(double)*Nactions_src);
+  
+  //Allocate moments of the belief
+  bmoments = (double*) malloc(sizeof(double)*4);
+  
   //Allocate history of hits in time and space and init to zero empirical likelihood
-  #if defined(HITS_FROM_FILE) || defined(GEN_HITS)
+  #ifdef HITS_FROM_FILE
   //hits in time and space
    hits = (int **) malloc(tMax*sizeof(int *));
    for(int it=0;it<tMax;it++)
-       hits[it] = (int *) calloc(NS, sizeof(int));
+       hits[it] = (int *) malloc(NS*sizeof(int));
 
    emp_lk = (double *) calloc(NS, sizeof(double));
   #endif
+   
 
    //transition probability of source, actual and model
-   // P[u,u']^{a,b} a,b=-1,0,1
-   transition_matrix = (double ***) malloc(9*sizeof(double **));
-   for(int k=0;k<9;k++){
-       transition_matrix[k] = (double **) malloc((Nactions+1)*sizeof(double *));
-       for(int it=0;it<Nactions+1;it++)
-           transition_matrix[k][it] = (double *) malloc((Nactions+1)*sizeof(double));
-   }
-   ///////////////////////////////////////////////////
-   p_inv = (double **) malloc(9*sizeof(double *));
-   for(int k=0;k<9;k++) p_inv[k] = (double *) malloc((Nactions+1)*sizeof(double));
-   ///////////////////////////////////////////////////
-   compute_transition_matrix(transition_matrix,p_inv,agent[0].para.alpha,agent[0].para.eps);
+   inv_prob = (double *) malloc(Nactions_src*sizeof(double));
+   transition_matrix = (double **) malloc(Nactions_src*sizeof(double *));
+   for(int it=0;it<Nactions_src;it++)
+       transition_matrix[it] = (double *) malloc(Nactions_src*sizeof(double));
+   //compute_transition_matrix(transition_matrix,agent[0].para.alpha,agent[0].para.eps);
+  
+   //params for cont RT
+   fname="../cont_RT/cont_src_RT.n"+to_string(run_index);
+   fpara_RT=fopen(fname.c_str(),"r"); 
+   iread=fscanf(fpara_RT,"%lf %lf",&S_Taup,&S_Dr);
+   source.para.Taup = agent[0].para.Taup = S_Taup;
+   source.para.Dr   = agent[0].para.Dr   = S_Dr;
+
 
  #ifdef MDP
 	double discount;
-	char Cfname[192];
+	int epoch = 500;
+	char Cfname[128];
+#ifdef DIAG		
+	char which[] = "diag_move";
+#else
+	char which[] = "diag";
+#endif
 
         iread=fscanf(fpara,"%lf",&discount);
-#ifdef periodic_BC
-	int epoch = 500;
-	long state = NX*NY*(Nactions+1);
-	sprintf(Cfname, "../MDP/output/Qvalues_periodic_epoch_%d_vel_%d_eps_%.3f_alpha_%.3f_disc_%.3f.bin", epoch, agent[0].vel, agent[0].para.eps, agent[0].para.alpha, discount);
-#elif defined(reflective_BC)
-	int epoch = 500;
-	long state = NX*NY*NX*NY*(Nactions+1);
-	sprintf(Cfname, "../MDP/output/Qvalues_reflective_epoch_%d_vel_%d_eps_%.3f_alpha_%.3f_disc_%.3f.bin", epoch, agent[0].vel, agent[0].para.eps, agent[0].para.alpha, discount);
-#endif
-	Qvalues = (double *) malloc(sizeof(double)*state*(Nactions+1));
+	Qvalues = (double *) malloc(sizeof(double)*NX*NY*Nactions_src*Nactions_agt);
+	
+	sprintf(Cfname, "../MDP/output/%s_Qvalues_epoch_%d_vel_%d_tau_%.3f_Dr_%.3f_disc_%.3f.bin", which, epoch, agent[0].vel, agent[0].para.Taup, agent[0].para.Dr, discount);
 	printf("reading %s \n", Cfname);
+
 	FILE *file = fopen(Cfname, "rb");
-	iread=fread(Qvalues, sizeof(double), state*(Nactions+1), file);
+	iread=fread(Qvalues, sizeof(double), NX*NY*Nactions_src*Nactions_agt, file);
 	fclose(file);
+
+	printf("\n Q read %f\n", Qvalues[15]);
 #endif
 
-  fclose(fpara);
+   fclose(fpara);
+   fclose(fpara_RT);
+
+   read_transition_matrix(inv_prob, transition_matrix);
+
+
 
   //Prepare folders
   fname="../output/Parameters/";
@@ -304,9 +325,10 @@ void close_problem(){
     free(Likelihood[i]);
   
   free(belief);
+  free(bmoments);  
   free(Likelihood);
   free(agent);
-  free(step);
+  free(step_src);
 }
 
 //Compute empirical likelihood from time-averaged hits history

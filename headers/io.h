@@ -1,6 +1,4 @@
 void Read_pointer_bin(const string filename, double *v, const int n){
-
-    int it;
 	
     // Open a binary file for reading.
     std::ifstream infile(filename, std::ios::in | std::ios::binary);
@@ -89,9 +87,9 @@ void Save_params(const string name, const int seed, const int iep, const bool ap
   }
   
   if(out.is_open()){
-      out << iep << "  " << source.rS.x << "  " << source.rS.y << endl;
+      out << iep << "  " << floor(source.x) << "  " << floor(source.y) << endl;
       for(int iag=0;iag<Nagents;iag++)
-          out << iep << "  " << iag << "  " << agent[iag].rA.x << "  " << agent[iag].rA.y << "  " << agent[iag].weight << "  " << manhattan(agent[iag].rA.x,agent[iag].rA.y,source.rS.x,source.rS.y) << endl;
+          out << iep << "  " << iag << "  " << agent[iag].rA.x << "  " << agent[iag].rA.y << "  " << agent[iag].weight << "  " << manhattan(agent[iag].rA.x,agent[iag].rA.y,floor(source.x),floor(source.y)) << endl;
       out.close();
   }
   else{

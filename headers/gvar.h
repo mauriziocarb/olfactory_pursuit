@@ -1,9 +1,11 @@
+#define N_TRACERS 4096
+
 /*  --------- Structures ---------- */
 
 //Environment parameters
 struct model_type{
   double Radius;
-  double Rate,Wind,Lambda,Diff,eps,alpha;
+  double Rate,Wind,Lambda,Diff,eps,alpha,Taup,Dr;
 };
 
 //Position on the grid
@@ -23,8 +25,8 @@ struct agent_type{
 
 //Source
 struct source_type{
-  vec2d rS;                        //Position
   int actionS;                     //Source action
+  double x,y,vx,vy,theta;
   model_type para;                 //Environment parameters
 };
 
@@ -33,16 +35,23 @@ struct source_type{
 int NS;                     //Lattice size for belief
 int NTX,NTY,NTS;                   //Lattice size for likelihood
 int DX;                            //Grid spacing
-int Nactions=4,Nagents,ag_sz=1;    //Number of actions and of agents, size of the agent
+int Nagents,ag_sz=1;    //Number of actions and of agents, size of the agent
+#ifdef DIAG
+int Nactions_agt=9;
+#else
+int Nactions_agt=4; //Number of actions of agent
+#endif
+int Nactions_src=9;   //Number of actions of src 
+
 int Nhits,tMax;                    //Max possible hits and max possible time 
 int run_index;                     //To avoid overwriting files
 int encounters,touch_border_count; //Number of agents encounters and times it touched the border
 int different_weights;             //0=homogeneous, otherwise heterogenous policy weights
 double **Likelihood;
-double *belief;         //Shared belief and its first 2 moments  
-double *prop_belief;
-vec2d *step;                       //Moves
-double ***transition_matrix, **p_inv;        //model transition matrix
+double *prop_belief, *belief, *bmoments;         //Shared belief and its first 2 moments  
+double *belief_marginal_rS, *belief_marginal_uS;   	//Source postion marginal
+vec2d *step, *step_src;                       //Moves
+double *inv_prob, **transition_matrix;        //model transition matrix
 source_type source;
 agent_type *agent;
 bool save_params,save_trajs,save_end,save_belief_info;
@@ -63,11 +72,19 @@ double *Qvalues;
 
 //mau
 double *avg_r, *avg_r2, *avg_r4;
-double *source_IC;
-
-struct probmap {
-      double p;
-      int i;
-};
 
 
+
+
+typedef struct {
+    double x, y;
+    double lifetime;
+    double age;
+    int alive;
+} Tracer;
+
+Tracer tracers[N_TRACERS];
+
+
+
+int source_act;

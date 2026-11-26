@@ -1,14 +1,28 @@
 //Initialize first agent in a standard position
-void place_first_agent_fixed(){
-	int iag;
+int place_agent_from_hits(){
+	int found=0, iag=0;
+	double dx,dy,d2;
 
-	//First agent in the center or shifted if there is mean wind
-	iag = 0;
-	agent[iag].rA.y = NX/2;
-	if(source.para.Wind>0.)
-	    agent[iag].rA.x = NX/3;
-	else
-	    agent[iag].rA.x = NX/2;
+	for(int i=0; i<N_TRACERS; i++){
+	  if(tracers[i].alive){
+	    agent[iag].rA.x = round(tracers[i].x);
+            agent[iag].rA.y = round(tracers[i].y);
+	    dx = fabs(agent[iag].rA.x-source.x); dx = min(dx,NX-dx);
+	    dy = fabs(agent[iag].rA.y-source.y); dy = min(dy,NY-dy);
+	    d2 = pow(dx,2)+pow(dy,2);
+	    if (d2>2){
+		    found = 1;
+		    break;
+	    }
+	  }
+	}
+
+	/*if(!found){
+		printf("ERROR, no tracer alive at the beginning!\n");
+		exit(17);
+	}*/
+
+	return found;
 }
 
 //Initialize the remaining agents positions in a spiral around the first one
@@ -55,32 +69,60 @@ void place_multi_agents(){
   }
 }
 
+int measure(int iag){
+
+	int i,nh,dx,dy;
+
+	nh=0;
+	for(i=0; i<N_TRACERS; i++){
+	  if(tracers[i].alive){
+	    dx = fabs(agent[iag].rA.x-round(tracers[i].x)); dx = min(dx,NX-dx);
+	    dy = fabs(agent[iag].rA.y-round(tracers[i].y)); dy = min(dy,NY-dy);
+	    if ((dx+dy)<.1){
+		    nh += 1;
+		    break;
+	    }
+	  }
+	}
+	return nh;
+}
+
 //Weighted Space Aware Infotaxis
 #define TH 0.9999
-int WSAI(int iag, int time, double *Qv){
-int i,j,nh,action,a,xx,yy,ax,ay;
+int WSAI(int iag, int time){
+int i,j,nh,action,a;
 int dist_x,dist_y,relpos,s,u;
-long state;
-int overlap[Nactions];
+int overlap[Nactions_agt];
 vec2d rnew;
 double *pp;
-double cum,val,tmp,TOLL=2.*DBL_EPSILON;//1./(1.*Nactions*NS);
-double JJ[Nactions],minJ,probfound,probnh;
+double cum,val,tmp,TOLL=2.*DBL_EPSILON;
+double JJ[Nactions_agt],probfound,probnh;
 double ES,ES_nh,SS,EMD,MD,EQvalue; 
-int memsize = NS*(Nactions+1)*sizeof(double);
+int memsize = NS*Nactions_src*sizeof(double);
 
-int actions[Nactions],k,a_same,ap;
+int actions[Nactions_agt],k,a_same,ap;
+
+/*//collapse belief/////////////////////////////////////////////////
+for(i=0;i<NS*Nactions_src;i++) belief[i] = 0;
+i = Nactions_src*(NY*round(source.x) + round(source.y)) + source_act;
+belief[i] = 1;
+/////////////////////////////////////////////////////////////////*/
 
 pp=(double *) malloc(memsize);
- 
+    
 //Loop over possible actions   
-for(a=0;a<Nactions;a++){
+for(a=0;a<Nactions_agt;a++){
+
 
     rnew.x = agent[iag].rA.x + agent[iag].vel*step[a].x;
     rnew.y = agent[iag].rA.y + agent[iag].vel*step[a].y;
 
     overlap[a] = 0;
     val = -1.;
+
+#ifdef DIAG
+    if(a==4) val = DBL_MAX;
+#endif
 
    //Check if within arena
 #ifdef periodic_BC
@@ -89,7 +131,7 @@ for(a=0;a<Nactions;a++){
 #else
     if(rnew.x > NX-1 || rnew.y > NY-1 || rnew.x < 0 || rnew.y < 0){
         val = DBL_MAX;
-    //    continue;
+        //continue;
     }
 #endif
 
@@ -104,35 +146,27 @@ for(a=0;a<Nactions;a++){
    
     if (val<0) {
 
-        memcpy(pp,belief,memsize);
-#ifdef H_xonly
-	marginalize_u(pp);
-#endif
-
     EQvalue = 0.;
 #ifdef MDP
     for(i=0;i<NX;i++){
        for(j=0;j<NY;j++){
-#ifdef periodic_BC
 	  dist_x = agent[iag].rA.x - i;
 	  dist_y = agent[iag].rA.y - j;
-	  //relpos = ((dist_x+NX)%NX)*NY + (dist_y+NY)%NY;
-          for(u=0;u<Nactions+1;u++){
-		s = state_index_periodic(dist_x, dist_y, u);
-  	      //s = (Nactions+1)*relpos + u;
-              EQvalue += Qvalues[(Nactions+1)*s+a]*pp[(Nactions+1)*(i*NY+j)+u];
-	  }
-#elif defined(reflective_BC)
-          for(u=0;u<Nactions+1;u++){
-	      state = state_index_dense(agent[iag].rA.x, agent[iag].rA.y, i,j, u);
-              EQvalue += Qvalues[(Nactions+1)*state + a]*pp[(Nactions+1)*(i*NY+j)+u];
-	  }
+#ifdef periodic_BC
+	  relpos = ((dist_x+NX)%NX)*NY + (dist_y+NY)%NY;
+#else
+//reflective or stand: Q defined on 0....2*NX-1
+	  relpos = (dist_x+NX)*NY + dist_y+NY;
 #endif
+          for(u=0;u<Nactions_src;u++){
+  	      s = Nactions_src*relpos + u;
+              EQvalue += Qvalues[Nactions_agt*s+a]*belief[Nactions_src*(i*NY+j)+u];
+	  }
        }
     }
 #endif
 
-    ES=ES_nh=EMD=0.0; 
+    ES=ES_nh=EMD=0.0;
     cum=0.0;
     nh=0;
     while(cum<TH && nh<Nhits-1){      
@@ -142,10 +176,10 @@ for(a=0;a<Nactions;a++){
 	    probnh = BayesUpdate_measure(iag,rnew.x,rnew.y,pp,Likelihood,nh, &SS, &MD);
             cum+=probnh;
             ES +=(1.-probfound)*probnh*SS;
-            if (probnh>0.) ES_nh -= (1.-probfound)*probnh*log(probnh);
+            //if (probnh>0.) ES_nh -= (1.-probfound)*probnh*log(probnh);
             EMD+=(1.-probfound)*probnh*MD;
 	}else{
-            //printf("suppongo trovata con azione %d al tempo %d\n", a, time+1);
+            printf("suppongo trovata con azione %d al tempo %d\n", a, time+1);
             free(pp);
 	    return a;
 	}
@@ -157,7 +191,7 @@ for(a=0;a<Nactions;a++){
     if(probfound<1.){
 	    probnh = BayesUpdate_measure(iag,rnew.x,rnew.y,pp,Likelihood,nh, &SS, &MD);
             ES +=(1.-probfound)*probnh*SS;
-            if (probnh>0.) ES_nh -= (1.-probfound)*probnh*log(probnh);
+            //if (probnh>0.) ES_nh -= (1.-probfound)*probnh*log(probnh);
             EMD+=(1.-probfound)*probnh*MD;
     }else{
             printf("suppongo trovata con azione %d al tempo %d\n", a, time+1);
@@ -174,9 +208,6 @@ for(a=0;a<Nactions;a++){
 #endif
 
     } //check on pathologic conditions (BC/overlap)
-
-    Qv[2*a]   = ES;
-    Qv[2*a+1] = EQvalue;
 
 //mau order JJ
     JJ[a] = val;
@@ -196,7 +227,7 @@ for(a=0;a<Nactions;a++){
 
   a_same=1;
   k = 0;
-  for(k=1;k<Nactions;k++){
+  for(k=1;k<Nactions_agt;k++){
       if(fabs(JJ[k] - JJ[0]) < TOLL) a_same+=1;
   }
 
@@ -210,12 +241,5 @@ for(a=0;a<Nactions;a++){
     free(pp);
     return action;
 
-}
-
-//Check if agent is at the border of the arena
-void border_count(int iag){
-  if(agent[iag].rA.x==0 || agent[iag].rA.x==NX-1 || agent[iag].rA.y==0 || agent[iag].rA.y==NY-1)
-     touch_border_count+=1;
-  
 }
 
