@@ -1,5 +1,3 @@
-#OPTIONS
-WHICH = #fixed_
 FLAGS =  -DMDP -DMOVINGSOURCE -Dperiodic_BC # -Dreflective_BC  -DPRINTBELIEF
 
 #COMPILER
@@ -15,8 +13,8 @@ INCLUDES =
 
 default: search post
 
-search: ../${WHICH}src/main.cc
-	${CC} -o ${WHICH}multiagent_search ../${WHICH}src/main.cc ${CFLAGS} ${INCLUDES} ${FLAGS}
+search: ../src/main.cc
+	${CC} -o agent_search ../src/main.cc ${CFLAGS} ${INCLUDES} ${FLAGS}
 
 clean:
 	rm -rf *.o 
@@ -24,5 +22,5 @@ clean:
 
 post:
 	@echo "compiled"
-	@echo "output is: ${WHICH}multiagent_search"
+	@echo "output is: agent_search"
 
