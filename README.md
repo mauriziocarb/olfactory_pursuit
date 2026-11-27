@@ -92,7 +92,7 @@ The simulation code automatically looks for the corresponding Q-matrix at runtim
 
 ## 5. Input file: `settings.para.nE`
 
-The input file contains the parameters defining the simulation environment, the target, the agents, and the quantities to be saved.
+The input file contains the parameters defining the simulation environment, the target, the agent, and the quantities to be saved.
 
 The parameters must be provided in the following order:
 
@@ -104,12 +104,10 @@ The parameters must be provided in the following order:
 | 4 | `Rate Tau Diff Wind Epsilon Alpha` | Physical parameters of the actual odor source and its environment: emission rate, persistence time, diffusivity, wind intensity, persistence parameter and diffusivity parameter. |
 | 5 | `rSx rSy rAx rAy` | Initial source and agent positions. Used when initializing positions from file. |
 | 6 | `save_params save_trajs save_end save_belief_info` | Flags controlling which simulation quantities are saved. |
-| 7 | `M_Rate M_Tau M_Diff M_Wind M_Epsilon M_Alpha` | Parameters of the environmental model used by the agents. |
+| 7 | `M_Rate M_Tau M_Diff M_Wind M_Epsilon M_Alpha` | Parameters of the environmental model used by the agent. |
 | 8 | `V_agent` | Agent speed. |
 | 9 | `weight` | Assigned policy weight |
 | 10 | `discount` | Discount factor used to load the MDP Q-matrix (when MDP is enabled). |
-
-All agents share the same environmental model, but different groups of agents can be assigned different weights.
 
 ### Example input file
 
