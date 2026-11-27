@@ -213,7 +213,6 @@ int main(int argc,char *argv[]){
           //Empty measurements vector
           obs.clear();
           
-              ///new//Put zeros where agents moved and renormalize belief
           //Perform measurement and update common belief
           if(!found){
               t++; 
