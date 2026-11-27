@@ -1,6 +1,5 @@
 /* ********************************* *\
        ODOR SEARCH CODE 2D
-     Arbitrary number of Agents
 \* ********************************* */
 
 #include <iostream>
@@ -38,19 +37,17 @@ using namespace std;
 #include "../headers/initclosefuns.h"
 #include "../headers/bayes.h"
 #include "../headers/agents.h"
-#include "../headers/dns_data.h"
 
 int main(int argc,char *argv[]){
   int ax,ay,i,j,ii,jj;
-  int t,iep,iag,iagFound,iag_hit; //Useful indexes
-  int nh,action,found; //Agents' stuff
-  int NEpisodes_in, NEpisodes; //Number of episodes
+  int t,iep;
+  int nh,action,found; //Agent's stuff
+  int NEpisodes; //Number of episodes
   int seed; //Rand seed
-  int times,tStart=0,tEnd,DeltaT=100,min_hits; //Useful stuff for DNS
   double mean,SS,MD; //Entropy and Manhattan distance of the belief
-  vectint agent_info, source_info, obs;
+  vectint agent_info, source_info;
   vect end_info, belief_info;
-  string fname,fname_dns; //File names
+  string fname; //File names
   clock_t start_time, end_time; //Profiling
 
   double *swap, S[6], Qvalue[2*Nactions], bmoments[4];
@@ -59,7 +56,7 @@ int main(int argc,char *argv[]){
   start_time = clock();
  
   //Seed rng
-  seed = 10;
+  seed = 0;
   srand48(seed);
 
   //Read number of episodes and run index from command line
@@ -68,8 +65,8 @@ int main(int argc,char *argv[]){
       exit(1);
   }
   
-  NEpisodes_in=atoi(argv[1]);
-  run_index=atoi(argv[2]);
+  NEpisodes = atoi(argv[1]);
+  run_index = atoi(argv[2]);
  
   //Initialize grid, source, agents, moves and likelihood
   init_problem(); 
@@ -77,50 +74,28 @@ int main(int argc,char *argv[]){
   //Print rng seed
   cout << "Rand seed: " << seed << endl;
   
-  //# Episodes when using overlapping cuts of the DNS time series from the 5 source 
-      tEnd = tMax;
-      NEpisodes = NEpisodes_in;
-  
   //Start loop over episodes
   for(iep=0;iep<NEpisodes;iep++){
      
       //Place first agent in standard position
       place_first_agent_fixed();
-      //Place the remaining agents in a spiral    
-      place_multi_agents();
       
       //Print agents initial positions
-      cout << "Agents:" << endl; 
-      for(iag=0;iag<Nagents;iag++)
-          cout << agent[iag].rA.x << "   " << agent[iag].rA.y << endl;
+      cout << "Agent:" << endl; 
+      cout << agent.rA.x << "   " << agent.rA.y << endl;
 
       //Initialize and renormalize belief
       init_belief(belief); //uniforme + prop invariante
-      for(iag=0;iag<Nagents;iag++)
-          renormalize_belief(belief,agent[iag].rA.x,agent[iag].rA.y,4,agent[iag].vel); //a=4 stands, zero only on square
+      renormalize_belief(belief,agent.rA.x,agent.rA.y,4,agent.vel); //a=4 stands, zero only on square
 
-
-      iag_hit = floor(drand48()*Nagents);
-      iag_hit = min(Nagents-1,iag_hit);
-      //Perform measurement and update belief sequentially
-      for(iag=0;iag<Nagents;iag++){
-          nh = (iag==iag_hit) ? 1 : 0;
-          BayesUpdate_measure(iag,agent[iag].rA.x, agent[iag].rA.y, belief, Likelihood, nh, &SS, &MD);
-          obs.push_back(nh);
-      }
-
-
-#ifndef IC_FROM_FILE
+      //Perform measurement and update belief
+      nh = 1;
+      BayesUpdate_measure(agent.rA.x, agent.rA.y, belief, Likelihood, nh, &SS, &MD);
 
       if(given_rS.x<0)
           sample_source(belief);
       else
           place_source(given_rS);
-#else
-      source.rS.x = (int) source_IC[iep*3+0];
-      source.rS.y = (int) source_IC[iep*3+1];
-      source.actionS = (int) source_IC[iep*3+2];
-#endif
 
       //Print source position
       cout << "Source " << source.rS.x << " " << source.rS.y << endl;
@@ -136,16 +111,10 @@ int main(int argc,char *argv[]){
       
       //Reset initial values before time loop
       found=0;
-      touch_border_count=0;
-      iagFound=0;
-      encounters=0;
       t=0;
-      
+
       //Store agent information at the beginning
-      if(save_trajs){
-          for(iag=0;iag<Nagents;iag++)
-              Store_agent_info(agent_info,t,iag,obs[iag],iep);
-      }
+      if(save_trajs) Store_agent_info(agent_info,t,nh,iep);
       
       //Store some stats about current belief
       if(save_belief_info){
@@ -160,7 +129,7 @@ int main(int argc,char *argv[]){
       #endif
             
       //Start time loop
-      while(found==0 && t<tEnd){
+      while(found==0 && t<tMax){
 
           //Store source info and then move it
           if(save_trajs)
@@ -169,84 +138,63 @@ int main(int argc,char *argv[]){
           move_source();
           propagate_belief(belief, prop_belief);
 
-          //Let agents take actions based on common belief and check if found
-          for(iag=0;iag<Nagents;iag++){
+          //Let agent take actions based on belief and check if found
        
-                  //Determine action according to policy
-                  action = agent[iag].actionA = WSAI(iag, t, Qvalue);
-    
-                  //Move agent
-                  agent[iag].rA.x += agent[iag].vel*step[action].x;
-                  agent[iag].rA.y += agent[iag].vel*step[action].y; 
+	  //Determine action according to policy
+	  action = agent.actionA = WSAI(t, Qvalue);
+
+	  //Move agent
+	  agent.rA.x += agent.vel*step[action].x;
+	  agent.rA.y += agent.vel*step[action].y; 
 #ifdef periodic_BC
-                  agent[iag].rA.x = (agent[iag].rA.x+NX)%NX;
-                  agent[iag].rA.y = (agent[iag].rA.y+NY)%NY;
+	  agent.rA.x = (agent.rA.x+NX)%NX;
+	  agent.rA.y = (agent.rA.y+NY)%NY;
 #endif 
-//found?
 
- 		  ax = (agent[iag].vel-1)*step[action].x;
-                  ay = (agent[iag].vel-1)*step[action].y;
-                  for(ii=-ag_sz-max(ax,0);ii<1+ag_sz-min(ax,0);ii++){
-		    int ii1=((agent[iag].rA.x+ii)+NX)%NX;
-		    for(jj=-ag_sz-max(ay,0);jj<1+ag_sz-min(ay,0);jj++){
-		      int jj1=((agent[iag].rA.y+jj)+NY)%NY;
-                      if( (abs(ii1-source.rS.x) + abs(jj1-source.rS.y)) < .1 ){
-			found=1;
-			iagFound=iag;
-		      }
-		    }
-		  }
+	  ax = (agent.vel-1)*step[action].x;
+	  ay = (agent.vel-1)*step[action].y;
+	  for(ii=-ag_sz-max(ax,0);ii<1+ag_sz-min(ax,0);ii++){
+	    int ii1=((agent.rA.x+ii)+NX)%NX;
+	    for(jj=-ag_sz-max(ay,0);jj<1+ag_sz-min(ay,0);jj++){
+	      int jj1=((agent.rA.y+jj)+NY)%NY;
+	      if( (abs(ii1-source.rS.x) + abs(jj1-source.rS.y)) < .1 ){
+		found=1;
+	      }
+	    }
+	  }
 
-                  if (found==1){
-                      t++;
-                      //Store agent information at the end
-                      if(save_trajs){
-                          Store_agent_info(agent_info,t,iag,obs[iag],iep);
-                          Store_source_info(source_info,t,iep);
-                      }
-                  }
-                  
-                  //Check if agent touched the border  
-                  border_count(iag);
-          }
-         
-          //Empty measurements vector
-          obs.clear();
+	  if (found==1){
+	      t++;
+	      //Store agent information at the end
+	      if(save_trajs){
+		  Store_agent_info(agent_info,t,nh,iep);
+		  Store_source_info(source_info,t,iep);
+	      }
+	  }
           
           //Perform measurement and update common belief
           if(!found){
-              t++; 
-#ifdef GEN_HITS
-              generate_hits(t, source.rS.x, source.rS.y);
-#endif
- 
-              for(iag=0;iag<Nagents;iag++){  
-                  
-                renormalize_belief(prop_belief,agent[iag].rA.x,agent[iag].rA.y,agent[iag].actionA,agent[iag].vel); 
 
-              
-                  //Store agent information at each timestep
-                  if(save_trajs)
-                      Store_agent_info(agent_info,t,iag,obs[iag],iep); 
+              t++;
                   
-                  //Agents' measurement    
-#if defined(GEN_HITS) || defined(HITS_FROM_FILE)
-                      nh=hits[t][NY*agent[iag].rA.x+agent[iag].rA.y];
-#else
-                      mean=MeanHitRate(source.para,source.rS.x,source.rS.y, agent[iag].rA.x, agent[iag].rA.y);
-                      nh=rndPoisson(mean);
-                      nh=min(nh,Nhits-1);
-#endif
-                  
-                  //Update belief   
-                  BayesUpdate_measure(iag, agent[iag].rA.x, agent[iag].rA.y, prop_belief, Likelihood, nh, &SS, &MD);
+              renormalize_belief(prop_belief,agent.rA.x,agent.rA.y,agent.actionA,agent.vel); 
 
-                  //Store measurements in a temp vector
-                  obs.push_back(nh);           
-              }
-		  swap = belief;
-		  belief = prop_belief;
-		  prop_belief = swap;
+              //Store agent information at each timestep
+	      if(save_trajs)
+	        Store_agent_info(agent_info,t,nh,iep); 
+	  
+	      //Agent's measurement    
+	      mean=MeanHitRate(source.para,source.rS.x,source.rS.y, agent.rA.x, agent.rA.y);
+	      nh=rndPoisson(mean);
+	      nh=min(nh,Nhits-1);
+	  
+              //Update belief   
+              BayesUpdate_measure(agent.rA.x, agent.rA.y, prop_belief, Likelihood, nh, &SS, &MD);
+
+              swap = belief;
+	      belief = prop_belief;
+	      prop_belief = swap;
+
           }
      
           //Store some stats about current belief
@@ -265,32 +213,28 @@ int main(int argc,char *argv[]){
        
       //Output messages at the end of each episode
       if(found)
-          cout << "In Ep = " << iep << " Agent = " << iagFound << " found the source at t = " << t << " while starting at dist = " << agent[iagFound].MD0 << endl;
-      else if(t==tEnd)
+          cout << "In Ep = " << iep << " Agent found the source at t = " << t << " while starting at dist = " << agent.MD0 << endl;
+      else if(t==tMax)
           cout << "In Ep = " << iep << " All agents got lost at t = " << t << endl;
    
       //Store and save useful info at the end of each episode
       if(save_end){
           end_info.push_back(iep);
           end_info.push_back(t);
-          end_info.push_back(agent[iagFound].MD0);
-          end_info.push_back(iagFound);
-          end_info.push_back(agent[iagFound].weight);
-          end_info.push_back(encounters);
-          end_info.push_back(touch_border_count);
+          end_info.push_back(agent.MD0);
+          end_info.push_back(agent.weight);
           end_info.push_back(seed);
-          for(iag=0;iag<Nagents;iag++)
-              end_info.push_back(manhattan(agent[iag].rA.x,agent[iag].rA.y,source.rS.x,source.rS.y));
+          end_info.push_back(manhattan(agent.rA.x,agent.rA.y,source.rS.x,source.rS.y));
 
           fname="../output/Time_statistics/" + get_name_params_specific(NEpisodes,run_index) + ".dat";
-          Save_vector(fname,end_info,8+Nagents,(iep==0?0:1));
+          Save_vector(fname,end_info,6,(iep==0?0:1));
           end_info.clear();
       }
       
       //Save trajectories
       if(save_trajs){
           fname="../output/Agents_info/" + get_name_params_specific(NEpisodes,run_index) + ".bin";
-          Save_vectorint_bin(fname,agent_info,7,(iep==0?0:1));
+          Save_vectorint_bin(fname,agent_info,6,(iep==0?0:1));
           agent_info.clear();
        
           fname="../output/Source_info/" + get_name_params_specific(NEpisodes,run_index) + ".bin";
@@ -305,11 +249,6 @@ int main(int argc,char *argv[]){
           belief_info.clear();
       }
   
-#ifdef GEN_HITS
-      fname="./" + get_name_params_specific(NEpisodes,run_index) + ".bin";
-      Save_doublepointer_bin(fname, hits, tMax, NS);
-#endif 
-
   }
   //End loop over episodes
  

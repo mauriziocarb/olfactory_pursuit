@@ -48,9 +48,7 @@ int manhattan(int ix1,int iy1,int ix2,int iy2){
 }
 
 void compute_iMD(){
-	int iag;
-	for(iag=0;iag<Nagents;iag++)
-        	agent[iag].MD0 = manhattan(agent[iag].rA.x,agent[iag].rA.y,source.rS.x,source.rS.y);
+  agent.MD0 = manhattan(agent.rA.x,agent.rA.y,source.rS.x,source.rS.y);
 }
 
 double dist(double x1,double y1,double x2,double y2){
@@ -63,7 +61,7 @@ double dist(double x1,double y1,double x2,double y2){
 
 void belief_moments(double* p, double* S, double* moments){
 
-	int i,j,k,n,s,u,dist_x,dist_y,relpos,iag=0;
+	int i,j,k,n,s;
 	double *p_x, *p_u;
 	
         p_x = (double *) calloc(NS, sizeof(double));
@@ -128,14 +126,13 @@ void belief_moments(double* p, double* S, double* moments){
 
 /* ---------------------- Routines to store data --------------------------- */
 
-void Store_agent_info(vectint& agent_info, const int t, const int iag, const int nh, const int iep){
+void Store_agent_info(vectint& agent_info, const int t, const int nh, const int iep){
   agent_info.push_back(iep);
   agent_info.push_back(t);
-  agent_info.push_back(iag);
-  agent_info.push_back(agent[iag].rA.x);
-  agent_info.push_back(agent[iag].rA.y);
+  agent_info.push_back(agent.rA.x);
+  agent_info.push_back(agent.rA.y);
   agent_info.push_back(nh);
-  agent_info.push_back(manhattan(agent[iag].rA.x,agent[iag].rA.y,source.rS.x,source.rS.y));
+  agent_info.push_back(manhattan(agent.rA.x,agent.rA.y,source.rS.x,source.rS.y));
 }
 
 void Store_source_info(vectint& source_info, const int t, const int iep){
@@ -185,30 +182,25 @@ static inline string double_to_string(const double a, const int precision){
 }
 
 string get_name_params_general(const int n, const int iep){
+    
     string a;
     
-    if(dns_data)
-        a = "dnsData_cThr" + int_to_string(c_thr);
-    else
-        a = "rate" + double_to_string(source.para.Rate,2) + "_lambda" + double_to_string(source.para.Lambda,2) + "_wind" + double_to_string(source.para.Wind,2);
+    a = "rate" + double_to_string(source.para.Rate,2) + "_lambda" + double_to_string(source.para.Lambda,2) + "_wind" + double_to_string(source.para.Wind,2);
     
-    a += "_eps" + double_to_string(source.para.eps,2) + "_alpha" + double_to_string(source.para.alpha,2) + "_agV" + int_to_string(agent[0].vel) + "_iep" + int_to_string(iep) + "_n" + int_to_string(n);
+    a += "_eps" + double_to_string(source.para.eps,2) + "_alpha" + double_to_string(source.para.alpha,2) + "_agV" + int_to_string(agent.vel) + "_iep" + int_to_string(iep) + "_n" + int_to_string(n);
     
     return a;
 }
 
 string get_name_params_specific(const int Nepis, const int n){
+    
     string a;
     
-    if(dns_data)
-        a = "dnsData_cThr" + int_to_string(c_thr);
-    else
-        a = "rate" + double_to_string(source.para.Rate,2) + "_lambda" + double_to_string(source.para.Lambda,2) + "_wind" + double_to_string(source.para.Wind,2);
+    a = "rate" + double_to_string(source.para.Rate,2) + "_lambda" + double_to_string(source.para.Lambda,2) + "_wind" + double_to_string(source.para.Wind,2);
     
-    a += "_eps" + double_to_string(source.para.eps,2)  + "_alpha" + double_to_string(source.para.alpha,2) + "_agV" + int_to_string(agent[0].vel) + "_Nag" + int_to_string(Nagents) + "_NEpis" + int_to_string(Nepis) + "_weights";
+    a += "_eps" + double_to_string(source.para.eps,2)  + "_alpha" + double_to_string(source.para.alpha,2) + "_agV" + int_to_string(agent.vel) + "_Nag1_NEpis" + int_to_string(Nepis) + "_weights";
 
-    for(int iag=0;iag<Nagents;iag++)
-        a += double_to_string(agent[iag].weight,2) + "_";
+    a += double_to_string(agent.weight,2) + "_";
         
     if(Nhits==2)
         a += "binary_"; 
@@ -225,18 +217,14 @@ string get_name_params_specific(const int Nepis, const int n){
 }
 
 string get_name_params_specific_epis(const int Nepis, const int n, const int iep){
+    
     string a;
     
+    a = "rate" + double_to_string(source.para.Rate,2) + "_lambda" + double_to_string(source.para.Lambda,2) + "_wind" + double_to_string(source.para.Wind,2);
     
-    if(dns_data)
-        a = "dnsData_cThr" + int_to_string(c_thr);
-    else
-        a = "rate" + double_to_string(source.para.Rate,2) + "_lambda" + double_to_string(source.para.Lambda,2) + "_wind" + double_to_string(source.para.Wind,2);
+    a += "_eps" + double_to_string(source.para.eps,2) + "_alpha" + double_to_string(source.para.alpha,2) + "_agV" + int_to_string(agent.vel) + "_Nag1_NEpis" + int_to_string(Nepis) + "_Episode" + int_to_string(iep) + "_weights";
     
-    a += "_eps" + double_to_string(source.para.eps,2) + "_alpha" + double_to_string(source.para.alpha,2) + "_agV" + int_to_string(agent[0].vel) + "_Nag" + int_to_string(Nagents) + "_NEpis" + int_to_string(Nepis) + "_Episode" + int_to_string(iep) + "_weights";
-    
-    for(int iag=0;iag<Nagents;iag++)
-        a += double_to_string(agent[iag].weight,2) + "_";
+    a += double_to_string(agent.weight,2) + "_";
     
     if(Nhits==2)
         a += "binary_";
@@ -252,17 +240,14 @@ string get_name_params_specific_epis(const int Nepis, const int n, const int iep
 }
 
 string get_name_params_specific_time(const int Nepis, const int n, const int iep, const int t){
+    
     string a;
     
-    if(dns_data)
-        a = "dnsData_cThr" + int_to_string(c_thr);
-    else
-        a = "rate" + double_to_string(source.para.Rate,2) + "_lambda" + double_to_string(source.para.Lambda,2) + "_wind" + double_to_string(source.para.Wind,2);
+    a = "rate" + double_to_string(source.para.Rate,2) + "_lambda" + double_to_string(source.para.Lambda,2) + "_wind" + double_to_string(source.para.Wind,2);
     
-    a += "_eps" + double_to_string(source.para.eps,2) + "_alpha" + double_to_string(source.para.alpha,2) + "_agV" + int_to_string(agent[0].vel) + "_Nag" + int_to_string(Nagents) + "_NEpis" + int_to_string(Nepis) + "_Episode" + int_to_string(iep) + "_t" + int_to_string(t) + "_weights";
+    a += "_eps" + double_to_string(source.para.eps,2) + "_alpha" + double_to_string(source.para.alpha,2) + "_agV" + int_to_string(agent.vel) + "_Nag1_NEpis" + int_to_string(Nepis) + "_Episode" + int_to_string(iep) + "_t" + int_to_string(t) + "_weights";
     
-    for(int iag=0;iag<Nagents;iag++)
-        a += double_to_string(agent[iag].weight,2) + "_";
+    a += double_to_string(agent.weight,2) + "_";
     
     if(Nhits==2)
         a += "binary_";
@@ -449,14 +434,6 @@ void compute_transition_matrix(double ***P, double **p_inv,
         }
     }
 }
-/*
-  step=(vec2d *) malloc((Nactions+1)*sizeof(vec2d));
-  step[0].x= DX;step[0].y=0; //right
-  step[1].x= -DX;step[1].y=0; //left
-  step[2].x= 0;step[2].y= DX; //up
-  step[3].x= 0;step[3].y= -DX; //down
-  step[4].x= 0;step[4].y=0; //stay (only for the source)
- */
 
 void marginalize_u(double *p){
   int i,j,k,u,Itm,Jtm;

@@ -92,9 +92,10 @@ void propagate_belief(double *p, double *pp) {
 #ifdef b_xonly
     marginalize_u(pp);
 #endif
+
 }
 
-double BayesUpdate_measure(int iag, int ax, int ay, double *p, double **lk, int nh, double *entropy, double *dist) {
+double BayesUpdate_measure(int ax, int ay, double *p, double **lk, int nh, double *entropy, double *dist) {
     double norm, appo, pp_val;
     int i, j, s, newpos, dist_x, dist_y;
     double *p_copy;

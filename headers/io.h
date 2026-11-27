@@ -85,13 +85,12 @@ void Save_params(const string name, const int seed, const int iep, const bool ap
       out << "# Random seed, Rate, Lambda, Diff, Wind, Epsilon, agents' parameters and then source position" << endl;
       out << seed << endl;
       out << source.para.Rate << "  " << source.para.Lambda << "  " << source.para.Diff << "  " << source.para.Wind << "  " << source.para.eps << endl;
-      out << agent[0].para.Rate << "  " << agent[0].para.Lambda << "  " << agent[0].para.Diff << "  " << agent[0].para.Wind << "  " << agent[0].para.eps << endl;
+      out << agent.para.Rate << "  " << agent.para.Lambda << "  " << agent.para.Diff << "  " << agent.para.Wind << "  " << agent.para.eps << endl;
   }
   
   if(out.is_open()){
       out << iep << "  " << source.rS.x << "  " << source.rS.y << endl;
-      for(int iag=0;iag<Nagents;iag++)
-          out << iep << "  " << iag << "  " << agent[iag].rA.x << "  " << agent[iag].rA.y << "  " << agent[iag].weight << "  " << manhattan(agent[iag].rA.x,agent[iag].rA.y,source.rS.x,source.rS.y) << endl;
+      out << iep << "  " << agent.rA.x << "  " << agent.rA.y << "  " << agent.weight << "  " << manhattan(agent.rA.x,agent.rA.y,source.rS.x,source.rS.y) << endl;
       out.close();
   }
   else{

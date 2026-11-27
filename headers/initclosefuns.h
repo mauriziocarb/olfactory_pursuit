@@ -1,7 +1,7 @@
 //Initialize Belief field
 void init_belief(double *p){
   double fac;
-  int i,j,s,iag=0;
+  int i,j,s;
   int Itm, Jtm, k;
   double *a,appo; //pert=0.;
 
@@ -24,7 +24,7 @@ void init_belief(double *p){
 }
 
 //Initialize Likelihood from stochastic model of the environment
-void init_likelihood(int iag){
+void init_likelihood(){
   int i,j,ih;
   double mean,sum;
   
@@ -36,7 +36,7 @@ void init_likelihood(int iag){
   for(i=-NX;i<=NX;i++){
     for(j=-NY;j<=NY;j++){
       if(abs(i)+abs(j)!=0){	
-    	 mean=MeanHitRate(agent[iag].para,0,0, i, j);
+    	 mean=MeanHitRate(agent.para,0,0, i, j);
     	 sum=0.;
          for(ih=0;ih<Nhits-1;ih++){
         	 sum+=Likelihood[ih][NTY*(NX+i)+(NY+j)]=Poisson(mean,ih);
@@ -51,30 +51,12 @@ void init_likelihood(int iag){
     Likelihood[ih][NTY*(NX+i)+(NY+j)]=0.0;
   }
 
-//Check with Massimo!!!
-#ifdef PRINTLK
-  char fname[128];
-  FILE *fout;
-  
-  fname = "../output/Likelihood/" + get_name_params_general() + ".dat";
-  
-  fout=fopen(fname,"w");
-  for(i=-NX;i<=NX;i++){
-    for(j=-NY;j<=NY;j++){
-      if((NX+i)*NTX+NY+j>NTS)fprintf(stderr,"Check lk bounds\n");
-      fprintf(fout,"%d %d %d %e %e\n",(NX+i)*NTY+NY+j,i,j,Likelihood[0][(NX+i)*NTY+NY+j],Likelihood[1][(NX+i)*NTY+NY+j]);
-    }
-    fprintf(fout,"\n");
-  }
-  //  fprintf(fout,"DONE LK\n");
-  fclose(fout);
-#endif  
 }
 
 //Initialize problem
 void init_problem(){
-  int iag,temp0,temp1,temp2,temp3,temp4,iread,V_agent;
-  double Rate,Diff,Tau,Wind,Lambda,Epsilon,Alpha;
+  int temp0,temp1,temp2,temp3,temp4,iread,V_agent;
+  double Rate,Diff,Tau,Wind,Lambda,Epsilon,Alpha,weight;
   double M_Rate,M_Diff,M_Tau,M_Wind,M_Lambda,M_Epsilon,M_Alpha;
   FILE *fpara;
   string fname; 
@@ -124,20 +106,13 @@ void init_problem(){
   //Read source and first agent positions --- it is needed ONLY if HITS_FROM_FILE
   iread=fscanf(fpara,"%d %d %d %d",&given_rS.x,&given_rS.y,&given_rA.x,&given_rA.y);
   
-  //Read if using DNS data or not and the corresponding particle threshold
-  iread=fscanf(fpara,"%d %d %d",&temp0,&c_thr,&tOverlap);  
-  dns_data=temp0;
-  if(dns_data)
-      fprintf(stdout, "# Using DNS data with particle threshold c_thr=%d\n",c_thr);
-  else{
       //Write source info
-      fprintf(stdout, "###################################################\n");
-      fprintf(stdout, "# Source and Environmental Parameters\n");
-      fprintf(stdout, "# Wind is along -y\n");
-      fprintf(stdout, "# Rate=%g    Tau=%g     Lambda=%g\n",Rate,Tau,Lambda);
-      fprintf(stdout, "# Diff=%g   Wind=%g     Epsilon=%g    Alpha=%g\n",Diff,Wind,Epsilon,Alpha);
-      fprintf(stdout, "###################################################\n");
-  }
+  fprintf(stdout, "###################################################\n");
+  fprintf(stdout, "# Source and Environmental Parameters\n");
+  fprintf(stdout, "# Wind is along -y\n");
+  fprintf(stdout, "# Rate=%g    Tau=%g     Lambda=%g\n",Rate,Tau,Lambda);
+  fprintf(stdout, "# Diff=%g   Wind=%g     Epsilon=%g    Alpha=%g\n",Diff,Wind,Epsilon,Alpha);
+  fprintf(stdout, "###################################################\n");
   
   //Read which quantities you want to save
   iread=fscanf(fpara,"%d %d %d %d",&temp1,&temp2,&temp3,&temp4);
@@ -145,34 +120,19 @@ void init_problem(){
   save_trajs = temp2;
   save_end = temp3;
   save_belief_info = temp4;
-  
-  //Read agents
-  iread=fscanf(fpara,"%d",&Nagents);  
-  fprintf(stdout, "# Num of Agents= %d\n",Nagents);
-  fprintf(stdout, "# All agents have the same model\n");
-  
-  //Allocate agents
-  agent=(agent_type *) malloc(Nagents*sizeof(agent_type));
-
-  //mau
-avg_r  = (double *) malloc(2*sizeof(double));
-avg_r2 = (double *) malloc(2*sizeof(double));
-avg_r4 = (double *) malloc(2*sizeof(double));
-
+ 
   //Read and initialize parameters of agents' model of the environment
   iread=fscanf(fpara,"%lf %lf %lf %lf %lf %lf",&M_Rate,&M_Tau,&M_Diff,&M_Wind,&M_Epsilon,&M_Alpha);
   iread=fscanf(fpara,"%d",&V_agent);
   M_Lambda=sqrt(M_Diff*M_Tau/(1+M_Wind*M_Wind*M_Tau/(4.*M_Diff)));
-  for(iag=0;iag<Nagents;iag++){
-    agent[iag].para.Rate=M_Rate;
-    agent[iag].para.Wind=M_Wind;
-    agent[iag].para.Diff=M_Diff;
-    agent[iag].para.eps=M_Epsilon;
-    agent[iag].para.alpha=M_Alpha;
-    agent[iag].para.Lambda=M_Lambda;
-    agent[iag].para.Radius=0.5*DX;
-    agent[iag].vel=V_agent;
-  }
+  agent.para.Rate=M_Rate;
+  agent.para.Wind=M_Wind;
+  agent.para.Diff=M_Diff;
+  agent.para.eps=M_Epsilon;
+  agent.para.alpha=M_Alpha;
+  agent.para.Lambda=M_Lambda;
+  agent.para.Radius=0.5*DX;
+  agent.vel=V_agent;
 
   //Write agents' model parameters
   fprintf(stdout, "###################################################\n");
@@ -183,31 +143,10 @@ avg_r4 = (double *) malloc(2*sizeof(double));
   fprintf(stdout, "###################################################\n");
   
   //Initialize agents weigths
-  different_weights=-1;
-  int j=0,n;
-  double weight;
-  while(j < Nagents){
-      //Read agents' weights
-      iread=fscanf(fpara,"%d %lf",&n,&weight);
-      fprintf(stdout, "# %d agents have weight w= %g\n",n,weight);
-          
-      if(j+n>Nagents){
-          fprintf(stderr, "Number of agents does not match Nag_true=%d Nag_false=%d \n",Nagents,j+n);
-          exit(0);
-      }
-              
-      for(iag=j;iag<j+n;iag++)
-          agent[iag].weight = weight;
-          
-      j+=n;
-      different_weights++;
-  }
+  iread=fscanf(fpara,"%lf",&weight);
+  fprintf(stdout, "# agent has weight w = %g\n", weight); 
+  agent.weight = weight;
       
-  if(j!=Nagents){
-      fprintf(stderr, "Number of agents does not match Nag_true=%d Nag_false=%d \n",Nagents,j);
-      exit(1);
-  }
-
   //Set possible moves
   step=(vec2d *) malloc((Nactions+1)*sizeof(vec2d));
   step[0].x= DX;step[0].y=0; //right
@@ -217,29 +156,12 @@ avg_r4 = (double *) malloc(2*sizeof(double));
   step[4].x= 0;step[4].y=0; //stay (only for the source)
 
   //Initialize likelihood
-  init_likelihood(0); //0 indicates the first agent -- possible because all agents have the same model
+  init_likelihood();
   
   //Allocate shared belief
   belief     =(double *) malloc(sizeof(double)*NS*(Nactions+1));
   prop_belief=(double *) malloc(sizeof(double)*NS*(Nactions+1));
   
-  
-#ifdef IC_FROM_FILE
-  source_IC =(double *) malloc(sizeof(double)*50000*3);
-  Read_pointer_bin("../../test_init_previous.bin",source_IC,50000*3);
-  printf("%f %f %f\n",source_IC[0],source_IC[1],source_IC[2]);
-#endif
-
-  //Allocate history of hits in time and space and init to zero empirical likelihood
-  #if defined(HITS_FROM_FILE) || defined(GEN_HITS)
-  //hits in time and space
-   hits = (int **) malloc(tMax*sizeof(int *));
-   for(int it=0;it<tMax;it++)
-       hits[it] = (int *) calloc(NS, sizeof(int));
-
-   emp_lk = (double *) calloc(NS, sizeof(double));
-  #endif
-
    //transition probability of source, actual and model
    // P[u,u']^{a,b} a,b=-1,0,1
    transition_matrix = (double ***) malloc(9*sizeof(double **));
@@ -252,21 +174,22 @@ avg_r4 = (double *) malloc(2*sizeof(double));
    p_inv = (double **) malloc(9*sizeof(double *));
    for(int k=0;k<9;k++) p_inv[k] = (double *) malloc((Nactions+1)*sizeof(double));
    ///////////////////////////////////////////////////
-   compute_transition_matrix(transition_matrix,p_inv,agent[0].para.alpha,agent[0].para.eps);
+   compute_transition_matrix(transition_matrix,p_inv,agent.para.alpha,agent.para.eps);
 
- #ifdef MDP
+#ifdef MDP
 	double discount;
 	char Cfname[192];
 
         iread=fscanf(fpara,"%lf",&discount);
+
 #ifdef periodic_BC
 	int epoch = 500;
 	long state = NX*NY*(Nactions+1);
-	sprintf(Cfname, "../MDP/output/Qvalues_periodic_epoch_%d_vel_%d_eps_%.3f_alpha_%.3f_disc_%.3f.bin", epoch, agent[0].vel, agent[0].para.eps, agent[0].para.alpha, discount);
+	sprintf(Cfname, "../MDP/output/Qvalues_periodic_epoch_%d_vel_%d_eps_%.3f_alpha_%.3f_disc_%.3f.bin", epoch, agent.vel, agent.para.eps, agent.para.alpha, discount);
 #elif defined(reflective_BC)
 	int epoch = 500;
 	long state = NX*NY*NX*NY*(Nactions+1);
-	sprintf(Cfname, "../MDP/output/Qvalues_reflective_epoch_%d_vel_%d_eps_%.3f_alpha_%.3f_disc_%.3f.bin", epoch, agent[0].vel, agent[0].para.eps, agent[0].para.alpha, discount);
+	sprintf(Cfname, "../MDP/output/Qvalues_reflective_epoch_%d_vel_%d_eps_%.3f_alpha_%.3f_disc_%.3f.bin", epoch, agent.vel, agent.para.eps, agent.para.alpha, discount);
 #endif
 	Qvalues = (double *) malloc(sizeof(double)*state*(Nactions+1));
 	printf("reading %s \n", Cfname);
@@ -288,11 +211,7 @@ avg_r4 = (double *) malloc(2*sizeof(double));
   iread=system(("mkdir -p "+fname).c_str());
   fname="../output/Time_statistics/";
   iread=system(("mkdir -p "+fname).c_str());
-  fname="../output/Concentration/";
-  iread=system(("mkdir -p "+fname).c_str());
   fname="../output/Likelihood/";
-  iread=system(("mkdir -p "+fname).c_str());
-  fname="../data_hits/";
   iread=system(("mkdir -p "+fname).c_str());
 
 }
@@ -305,27 +224,5 @@ void close_problem(){
   
   free(belief);
   free(Likelihood);
-  free(agent);
   free(step);
-}
-
-//Compute empirical likelihood from time-averaged hits history
-void compute_empirical_lk(){
-	int it,k;
-	double norm,appo;
-
-	norm=0.;
-	for(it=0;it<tMax;it++){
-	    for(k=0;k<NS;k++){
-    	    appo = ((double) hits[it][k]);//k=NY*i+j
-    	   	emp_lk[k]+=appo;
-    		norm+=appo;
-	    }
-    }
-    
-    norm=1./norm;
-    for(k=0;k<NS;k++)
-        emp_lk[k]*=norm;
-
-    return;
 }

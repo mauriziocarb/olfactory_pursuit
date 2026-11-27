@@ -6,11 +6,12 @@ void place_source(vec2d rS){
     source.rS.x=rS.x;// NX/2+10;  //
     source.rS.y=rS.y; //NY/2-20;  //
 
+    // invariant prob for source velocity
     r = drand48();
-//    if (r<source.para.eps)
+    if (r<source.para.eps)
 	    i = (int) (drand48()*Nactions);
-  //  else
-//	    i = Nactions;
+    else
+	    i = Nactions;
 
     source.actionS = min(Nactions-1,i); //0; //
 
@@ -40,52 +41,53 @@ int compare(const void *a, const void *b) {
 void sample_source(double* p){
     double r,cum, *state_array;
     probmap *ps;
-    int k,j,i,Nsize=NS*(Nactions+1),is,Nsamples=20000;
+    int k,i,Nsize=NS*(Nactions+1),Nsamples=1;
     string fname;
 
     ps = (probmap *) malloc(sizeof(probmap)*Nsize);
-    state_array = (double *) malloc(sizeof(double)*Nsamples*3);
+//    state_array = (double *) malloc(sizeof(double)*Nsamples*3);
 
     for(k=0;k<Nsize;k++){
 	    ps[k].p = p[k];
 	    ps[k].i = k;
     }
 
+//sort p -> ps
     shuffle(ps, Nsize);
     qsort(ps, Nsize, sizeof(probmap), compare);
    
-//sort p -> ps
     for(i=0;i<Nsamples;i++){
 
-    cum=0.;
-    k = 0;
-    r = drand48();
-    while(cum<r){
-        cum+=ps[k].p;
-	k+=1;
+	    cum=0.;
+	    k = 0;
+	    r = drand48();
+	    while(cum<r){
+		cum+=ps[k].p;
+		k+=1;
+	    }
+	    k-=1;
+	    k = ps[k].i;
+
+	    source.rS.x = k/(NY*(Nactions+1));
+	    source.rS.y = k/(Nactions+1)-source.rS.x*NY;
+	    source.actionS = k - (Nactions+1)*(source.rS.x*NY + source.rS.y);
+
+ 	    //ensemble of initial conditions	    
+ 	    /*
+	    state_array[3*i+0] = source.rS.x;
+	    state_array[3*i+1] = source.rS.y;
+	    state_array[3*i+2] = source.actionS;
+	    */
+
     }
-    k-=1;
-    k = ps[k].i;
 
-    source.rS.x = k/(NY*(Nactions+1));
-    source.rS.y = k/(Nactions+1)-source.rS.x*NY;
-    source.actionS = k - (Nactions+1)*(source.rS.x*NY + source.rS.y);
-
-    state_array[3*i+0] = source.rS.x;
-    state_array[3*i+1] = source.rS.y;
-    state_array[3*i+2] = source.actionS;
-
-    }
-
-    fname="test_init_sorted.bin" ;
+    /* 
+    fname="test_init_sorted.bin";
     Save_binary_double(fname,state_array,Nsamples*3);
     free(state_array);
-
-    //assert(source.actionS==Nactions);
+    */
 
     free(ps);
-
-    //exit(1);
 
 }
 
@@ -241,24 +243,3 @@ void move_source(){
 
 }
 
-//Generate hits using stochastic model of the environment --- used for tests
-void generate_hits(int const T, int sx, int sy){
-    double mean;
-	int i,j,k,t;
-	int nh;
-
-	for(i=0;i<NX;i++){
-    	for(j=0;j<NY;j++){
-			k = i*NY + j;
-//			if(k!=sx*NY+sy){
-				mean=MeanHitRate(source.para,sx,sy,i,j);
-				//for(t=0;t<T;t++){
-					nh=rndPoisson(mean);
-					nh=min(nh,Nhits-1);
-					hits[T][k] = nh;
-				//}
-//			}
-		}
-	}
-	return;
-}
