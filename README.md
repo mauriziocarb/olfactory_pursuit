@@ -12,14 +12,14 @@ To compile the code, go to the `bin/` directory, edit the `Makefile` to select t
 make
 ```
 
-The executable `multiagent_search` will be generated in the `bin/` directory.
+The executable `agent_search` will be generated in the `bin/` directory.
 
 ## 2. Running the simulations
 
 From the `bin/` directory, run:
 
 ```bash
-./multiagent_search N E
+./agent_search N E
 ```
 
 where:
@@ -103,13 +103,11 @@ The parameters must be provided in the following order:
 | 3 | `Nhits` | Number of possible detection outcomes. `Nhits = 2` corresponds to binary detection; larger values correspond to non-binary detection. |
 | 4 | `Rate Tau Diff Wind Epsilon Alpha` | Physical parameters of the actual odor source and its environment: emission rate, persistence time, diffusivity, wind intensity, persistence parameter and diffusivity parameter. |
 | 5 | `rSx rSy rAx rAy` | Initial source and agent positions. Used when initializing positions from file. |
-| 6 | `dns_data c_thr tOverlap` | Whether DNS data are used (`dns_data = 1` or `0`), particle concentration threshold, and temporal overlap parameter. |
-| 7 | `save_params save_trajs save_end save_belief_info` | Flags controlling which simulation quantities are saved. |
-| 8 | `Nagents` | Number of searching agents. |
-| 9 | `M_Rate M_Tau M_Diff M_Wind M_Epsilon M_Alpha` | Parameters of the environmental model used by the agents. |
-| 10 | `V_agent` | Agent speed. |
-| 11 onward | `n weight` | Number of agents assigned a given weight, followed by that weight. Repeat until all agents have been assigned a weight. |
-| Final line | `discount` | Discount factor used to load the MDP Q-matrix (when MDP is enabled). |
+| 6 | `save_params save_trajs save_end save_belief_info` | Flags controlling which simulation quantities are saved. |
+| 7 | `M_Rate M_Tau M_Diff M_Wind M_Epsilon M_Alpha` | Parameters of the environmental model used by the agents. |
+| 8 | `V_agent` | Agent speed. |
+| 9 | `weight` | Assigned policy weight |
+| 10 | `discount` | Discount factor used to load the MDP Q-matrix (when MDP is enabled). |
 
 All agents share the same environmental model, but different groups of agents can be assigned different weights.
 
@@ -121,12 +119,10 @@ All agents share the same environmental model, but different groups of agents ca
 2
 1.0 3.0 3.0 0. 0.98 0.0
 -1 -1 -1 -1
-0 1 3000
 1 1 1 1
-1
 1.0 3.0 3.0 0. 0.98 0.0
 1
-1 0.8
+0.8
 0.95
 ```
 
@@ -176,11 +172,10 @@ The `Agents_info` files contain one record for each agent and time step. Each re
 |---|---|---|
 | 1 | `episode` | Episode index. |
 | 2 | `t` | Time step. |
-| 3 | `iag` | Agent index. |
-| 4 | `x_agent` | Agent x-coordinate. |
-| 5 | `y_agent` | Agent y-coordinate. |
-| 6 | `nh` | Number of odor hits at that time step. |
-| 7 | `distance` | Manhattan distance between the agent and the source. |
+| 3 | `x_agent` | Agent x-coordinate. |
+| 4 | `y_agent` | Agent y-coordinate. |
+| 5 | `nh` | Number of odor hits at that time step. |
+| 6 | `distance` | Manhattan distance between the agent and the source. |
 
 The Manhattan distance is defined as:
 
@@ -210,11 +205,6 @@ The `Time_statistics` files contain one record for each completed episode:
 | 1 | `episode` | Episode index. |
 | 2 | `t` | Time step at termination. |
 | 3 | `MD0` | Value of `MD0` for the agent that found the source. |
-| 4 | `iagFound` | Index of the agent that found the source. |
 | 5 | `weight` | Weight of the successful agent. |
-| 6 | `encounters` | Number of encounters. |
-| 7 | `touch_border_count` | Number of border contacts. |
 | 8 | `seed` | Random seed. |
-| 9 onward | `distance[iag]` | Manhattan distance between each agent and the source, in agent-index order. |
-
-The number of distance entries is equal to `Nagents`.
+| 9 | `distance` | Manhattan distance between agent and the source. |
