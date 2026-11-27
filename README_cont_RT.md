@@ -198,7 +198,6 @@ The `Source_info` files contain one record per time step:
 | 2 | `t` | Time step. |
 | 3 | `x_source` | Source x-coordinate. |
 | 4 | `y_source` | Source y-coordinate. |
-| 5 | `actionS` | Source action at that time step. |
 
 ### 7.3 Time statistics
 
