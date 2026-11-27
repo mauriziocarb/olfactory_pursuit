@@ -101,7 +101,7 @@ The parameters must be provided in the following order:
 | 1 | `DX` | Spatial grid spacing. |
 | 2 | `tMax` | Maximum number of simulation time steps. |
 | 3 | `Nhits` | Number of possible detection outcomes. `Nhits = 2` corresponds to binary detection; larger values correspond to non-binary detection. |
-| 4 | `Rate Tau Diff Wind Epsilon Alpha` | Physical parameters of the actual odor source and its environment: emission rate, persistence time, diffusivity, wind intensity, persistence parameter and diffusivity parameter. |
+| 4 | `Rate Tau Diff Wind Epsilon Alpha` | Physical parameters of the actual odor source and its environment: emission rate, persistence time, diffusivity, wind intensity (set to zero in the paper), persistence parameter and diffusivity parameter. |
 | 5 | `rSx rSy rAx rAy` | Initial source and agent positions. Used when initializing positions from file. |
 | 6 | `save_params save_trajs save_end save_belief_info` | Flags controlling which simulation quantities are saved. |
 | 7 | `M_Rate M_Tau M_Diff M_Wind M_Epsilon M_Alpha` | Parameters of the environmental model used by the agent. |
