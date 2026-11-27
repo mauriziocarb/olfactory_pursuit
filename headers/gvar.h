@@ -5,7 +5,7 @@
 //Environment parameters
 struct model_type{
   double Radius;
-  double Rate,Wind,Lambda,Diff,eps,alpha,Taup,Dr;
+  double Rate,Wind,Lambda,Diff,Taup,Dr;
 };
 
 //Position on the grid
@@ -33,13 +33,13 @@ struct source_type{
 /* -------- Global Variables -------- */
 
 int NS;                     //Lattice size for belief
-int NTX,NTY,NTS;                   //Lattice size for likelihood
-int DX;                            //Grid spacing
-int Nagents,ag_sz=1;    //Number of actions and of agents, size of the agent
+int NTX,NTY,NTS;            //Lattice size for likelihood
+int DX;                     //Grid spacing
+int ag_sz=1;                //Size of the agent
 #ifdef DIAG
 int Nactions_agt=9;
 #else
-int Nactions_agt=4; //Number of actions of agent
+int Nactions_agt=4;   //Number of actions of agent
 #endif
 int Nactions_src=9;   //Number of actions of src 
 
@@ -53,7 +53,7 @@ double *belief_marginal_rS, *belief_marginal_uS;   	//Source postion marginal
 vec2d *step, *step_src;                       //Moves
 double *inv_prob, **transition_matrix;        //model transition matrix
 source_type source;
-agent_type *agent;
+agent_type agent;
 bool save_params,save_trajs,save_end,save_belief_info;
 
 //Variables for hits from file part
@@ -61,20 +61,8 @@ int **hits;                        //Map of hits from file
 double *emp_lk;                    //Empirical likelihood from time-averaged hits (no DNS)
 vec2d given_rS,given_rA;           //Source position and agent position read from input file
 
-//DNS simulations variables
-bool dns_data;        
-int c_thr,tOverlap;                         //Threshold on the number of detectable particles and time shift in dns data         
-double dnsHits_snapshot[NX][NY],temp2D[NX][NY]; //Original dns data and temporary array
-//double **dnsHits_snapshot,**temp2D; 
 ////for MDP
 double *Qvalues;
-
-
-//mau
-double *avg_r, *avg_r2, *avg_r4;
-
-
-
 
 typedef struct {
     double x, y;
@@ -84,7 +72,5 @@ typedef struct {
 } Tracer;
 
 Tracer tracers[N_TRACERS];
-
-
 
 int source_act;

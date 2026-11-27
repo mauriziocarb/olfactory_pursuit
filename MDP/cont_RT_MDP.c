@@ -219,7 +219,7 @@ int main(int argc, char *argv[]){ //pass NX,NY,vel,epsilon,alpha
 	}
 	}
 
-	for(epoch=0;epoch<Nepochs;epoch++){
+	for(epoch=0;epoch<=Nepochs;epoch++){
 
 		for(i=0;i<NX;i++){
 		for(j=0;j<NY;j++){
@@ -273,7 +273,7 @@ int main(int argc, char *argv[]){ //pass NX,NY,vel,epsilon,alpha
 		//update
 		for(s=0;s<NS;s++) values[s] = new_values[s];
 
-		if (epoch%10==0) {
+		if (epoch%100==0) {
 #ifdef DIAG		
 			char which[] = "diag_move";
 #else

@@ -1,14 +1,15 @@
 //Initialize first agent in a standard position
 int place_agent_from_hits(){
-	int found=0, iag=0;
+	int found;
 	double dx,dy,d2;
-
+	
+	found = 0;
 	for(int i=0; i<N_TRACERS; i++){
 	  if(tracers[i].alive){
-	    agent[iag].rA.x = round(tracers[i].x);
-            agent[iag].rA.y = round(tracers[i].y);
-	    dx = fabs(agent[iag].rA.x-source.x); dx = min(dx,NX-dx);
-	    dy = fabs(agent[iag].rA.y-source.y); dy = min(dy,NY-dy);
+	    agent.rA.x = round(tracers[i].x);
+            agent.rA.y = round(tracers[i].y);
+	    dx = fabs(agent.rA.x-source.x); dx = min(dx,NX-dx);
+	    dy = fabs(agent.rA.y-source.y); dy = min(dy,NY-dy);
 	    d2 = pow(dx,2)+pow(dy,2);
 	    if (d2>2){
 		    found = 1;
@@ -25,59 +26,15 @@ int place_agent_from_hits(){
 	return found;
 }
 
-//Initialize the remaining agents positions in a spiral around the first one
-void place_multi_agents(){
-  int iag=1;
-  int layer=1,leg=0;
-
-  //Place agents in an outward spiral starting from first agent
-  while(iag < Nagents){
-      if(leg == 0){
-            agent[iag].rA.x = agent[iag-1].rA.x ;
-            agent[iag].rA.y = agent[iag-1].rA.y + (int) DX;
-            if(agent[iag].rA.y-agent[0].rA.y == layer)
-                leg += 1;
-            iag++;
-            continue;
-      }
-      if(leg == 1){
-            agent[iag].rA.x = agent[iag-1].rA.x- (int) DX;
-            agent[iag].rA.y = agent[iag-1].rA.y ;
-            if(agent[iag].rA.x-agent[0].rA.x == -layer)
-                leg += 1;
-            iag++;
-            continue;
-      }
-      if(leg == 2){
-            agent[iag].rA.x = agent[iag-1].rA.x ;
-            agent[iag].rA.y = agent[iag-1].rA.y - (int) DX;
-            if(agent[iag].rA.y-agent[0].rA.y == -layer)
-                leg += 1;
-            iag++;
-            continue;
-      }
-      if(leg == 3){
-            agent[iag].rA.x = agent[iag-1].rA.x + (int) DX;
-            agent[iag].rA.y = agent[iag-1].rA.y ;
-            if(agent[iag].rA.x-agent[0].rA.x == layer){
-                leg = 0;
-                layer += 1;
-            }
-            iag++;
-            continue;
-      }
-  }
-}
-
-int measure(int iag){
+int measure(){
 
 	int i,nh,dx,dy;
 
 	nh=0;
 	for(i=0; i<N_TRACERS; i++){
 	  if(tracers[i].alive){
-	    dx = fabs(agent[iag].rA.x-round(tracers[i].x)); dx = min(dx,NX-dx);
-	    dy = fabs(agent[iag].rA.y-round(tracers[i].y)); dy = min(dy,NY-dy);
+	    dx = fabs(agent.rA.x-round(tracers[i].x)); dx = min(dx,NX-dx);
+	    dy = fabs(agent.rA.y-round(tracers[i].y)); dy = min(dy,NY-dy);
 	    if ((dx+dy)<.1){
 		    nh += 1;
 		    break;
@@ -89,10 +46,9 @@ int measure(int iag){
 
 //Weighted Space Aware Infotaxis
 #define TH 0.9999
-int WSAI(int iag, int time){
+int WSAI(int time){
 int i,j,nh,action,a;
 int dist_x,dist_y,relpos,s,u;
-int overlap[Nactions_agt];
 vec2d rnew;
 double *pp;
 double cum,val,tmp,TOLL=2.*DBL_EPSILON;
@@ -113,11 +69,9 @@ pp=(double *) malloc(memsize);
 //Loop over possible actions   
 for(a=0;a<Nactions_agt;a++){
 
+    rnew.x = agent.rA.x + agent.vel*step[a].x;
+    rnew.y = agent.rA.y + agent.vel*step[a].y;
 
-    rnew.x = agent[iag].rA.x + agent[iag].vel*step[a].x;
-    rnew.y = agent[iag].rA.y + agent[iag].vel*step[a].y;
-
-    overlap[a] = 0;
     val = -1.;
 
 #ifdef DIAG
@@ -131,18 +85,9 @@ for(a=0;a<Nactions_agt;a++){
 #else
     if(rnew.x > NX-1 || rnew.y > NY-1 || rnew.x < 0 || rnew.y < 0){
         val = DBL_MAX;
-        //continue;
     }
 #endif
 
-    //Check if action makes agents overlap
-    for(i=0;i<iag;i++){
-        if(rnew.x==agent[i].rA.x && rnew.y==agent[i].rA.y){
-           val = DBL_MAX;
-           overlap[a]=1;
-           //continue;
-        }
-    }
    
     if (val<0) {
 
@@ -150,8 +95,8 @@ for(a=0;a<Nactions_agt;a++){
 #ifdef MDP
     for(i=0;i<NX;i++){
        for(j=0;j<NY;j++){
-	  dist_x = agent[iag].rA.x - i;
-	  dist_y = agent[iag].rA.y - j;
+	  dist_x = agent.rA.x - i;
+	  dist_y = agent.rA.y - j;
 #ifdef periodic_BC
 	  relpos = ((dist_x+NX)%NX)*NY + (dist_y+NY)%NY;
 #else
@@ -171,9 +116,9 @@ for(a=0;a<Nactions_agt;a++){
     nh=0;
     while(cum<TH && nh<Nhits-1){      
         memcpy(pp,prop_belief,memsize);
-        probfound = renormalize_belief(pp,rnew.x,rnew.y,a,agent[iag].vel);
+        probfound = renormalize_belief(pp,rnew.x,rnew.y,a,agent.vel);
         if(probfound<1.){
-	    probnh = BayesUpdate_measure(iag,rnew.x,rnew.y,pp,Likelihood,nh, &SS, &MD);
+	    probnh = BayesUpdate_measure(rnew.x,rnew.y,pp,Likelihood,nh, &SS, &MD);
             cum+=probnh;
             ES +=(1.-probfound)*probnh*SS;
             //if (probnh>0.) ES_nh -= (1.-probfound)*probnh*log(probnh);
@@ -187,9 +132,9 @@ for(a=0;a<Nactions_agt;a++){
     }
     probnh=1.-cum;
     memcpy(pp,prop_belief,memsize);
-    probfound = renormalize_belief(pp,rnew.x,rnew.y,a,agent[iag].vel);
+    probfound = renormalize_belief(pp,rnew.x,rnew.y,a,agent.vel);
     if(probfound<1.){
-	    probnh = BayesUpdate_measure(iag,rnew.x,rnew.y,pp,Likelihood,nh, &SS, &MD);
+	    probnh = BayesUpdate_measure(rnew.x,rnew.y,pp,Likelihood,nh, &SS, &MD);
             ES +=(1.-probfound)*probnh*SS;
             //if (probnh>0.) ES_nh -= (1.-probfound)*probnh*log(probnh);
             EMD+=(1.-probfound)*probnh*MD;
@@ -201,13 +146,13 @@ for(a=0;a<Nactions_agt;a++){
 #ifdef ENTROT
     val = ES_nh;
 #elif defined(MDP)
-    val = (1.0-agent[iag].weight)*ES - agent[iag].weight*EQvalue;
-    //JJ[a] = (1.0-agent[iag].weight)*(pow(2,ES-1.0)-0.5) - agent[iag].weight*(NX+NY)*0.5*EQvalue;
+    val = (1.0-agent.weight)*ES - agent.weight*EQvalue;
+    //JJ[a] = (1.0-agent.weight)*(pow(2,ES-1.0)-0.5) - agent.weight*(NX+NY)*0.5*EQvalue;
 #else
-    val = (1.0-agent[iag].weight)*(pow(2,ES-1.0)-0.5) + agent[iag].weight*EMD;
+    val = (1.0-agent.weight)*(pow(2,ES-1.0)-0.5) + agent.weight*EMD;
 #endif
 
-    } //check on pathologic conditions (BC/overlap)
+    } //check on pathologic conditions (BC)
 
 //mau order JJ
     JJ[a] = val;
@@ -233,13 +178,8 @@ for(a=0;a<Nactions_agt;a++){
 
   ap = (int) (drand48()*a_same);
   action = actions[ap];
-
- //Count if the selected action makes agents overlap
-    if(overlap[action])
-        encounters++;
  
-    free(pp);
-    return action;
+  free(pp);
+  return action;
 
 }
-

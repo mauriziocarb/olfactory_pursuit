@@ -80,23 +80,21 @@ void Save_params(const string name, const int seed, const int iep, const bool ap
       out.open(name.c_str(),ios::out|ios::app);
   else{
       out.open(name.c_str(),ios::out);
-      out << "# Random seed, Rate, Lambda, Diff, Wind, Epsilon, agents' parameters and then source position" << endl;
+      out << "# Random seed, Rate, Lambda, Diff, Wind, agents' parameters and then source position" << endl;
       out << seed << endl;
-      out << source.para.Rate << "  " << source.para.Lambda << "  " << source.para.Diff << "  " << source.para.Wind << "  " << source.para.eps << endl;
-      out << agent[0].para.Rate << "  " << agent[0].para.Lambda << "  " << agent[0].para.Diff << "  " << agent[0].para.Wind << "  " << agent[0].para.eps << endl;
+      out << source.para.Rate << "  " << source.para.Lambda << "  " << source.para.Diff << "  " << source.para.Wind << endl;
+      out << agent.para.Rate << "  " << agent.para.Lambda << "  " << agent.para.Diff << "  " << agent.para.Wind << endl;
   }
   
   if(out.is_open()){
       out << iep << "  " << floor(source.x) << "  " << floor(source.y) << endl;
-      for(int iag=0;iag<Nagents;iag++)
-          out << iep << "  " << iag << "  " << agent[iag].rA.x << "  " << agent[iag].rA.y << "  " << agent[iag].weight << "  " << manhattan(agent[iag].rA.x,agent[iag].rA.y,floor(source.x),floor(source.y)) << endl;
+      out << iep << "  " << agent.rA.x << "  " << agent.rA.y << "  " << agent.weight << "  " << manhattan(agent.rA.x,agent.rA.y,floor(source.x),floor(source.y)) << endl;
       out.close();
   }
   else{
       cout << "ERROR: Unable to open the file: " << name << endl;
   }
 }
-
 
 void Save_vector(const string name, const vect vect_variable, const int col, const bool append)
 {
@@ -158,8 +156,8 @@ void Save_vector_bin(const string name, const vect v, const int col, const bool 
 
 }
 
-void Save_vectorint_bin(const string name, const vectint v, const int col, const bool append)
-{
+void Save_vectorint_bin(const string name, const vectint v, const int col, const bool append){
+
     // Determine the file open mode based on the specified WriteMode
     std::ios_base::openmode open_mode = std::ios::binary | std::ios::out;
     

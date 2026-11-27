@@ -79,10 +79,8 @@ int manhattan(int ix1,int iy1,int ix2,int iy2){
 }
 
 void compute_iMD(){
-	int iag;
-	for(iag=0;iag<Nagents;iag++)
-        	agent[iag].MD0 = manhattan(agent[iag].rA.x,agent[iag].rA.y,round(source.x),round(source.y));
-	//printf("initial Manhattan %d\n", agent[0].MD0);
+    agent.MD0 = manhattan(agent.rA.x,agent.rA.y,round(source.x),round(source.y));
+//printf("initial Manhattan %d\n", agent.MD0);
 }
 
 double dist(double x1,double y1,double x2,double y2){
@@ -94,7 +92,7 @@ double dist(double x1,double y1,double x2,double y2){
 
 void belief_moments(double* p, double* S, double* moments, double *value, int a){
 
-	int i,j,k,n,s,u,dist_x,dist_y,relpos,iag=0;
+	int i,j,k,n,s,u,dist_x,dist_y,relpos;
 
 	*S=0.;
 	for(n=0;n<4;n++)
@@ -120,8 +118,8 @@ void belief_moments(double* p, double* S, double* moments, double *value, int a)
 #ifdef MDP
     for(i=0;i<NX;i++){
        for(j=0;j<NY;j++){
-	  dist_x = agent[iag].rA.x - i;
-	  dist_y = agent[iag].rA.y - j;
+	  dist_x = agent.rA.x - i;
+	  dist_y = agent.rA.y - j;
 #ifdef periodic_BC
 	  relpos = ((dist_x+NX)%NX)*NY + (dist_y+NY)%NY;
 #else
@@ -141,14 +139,13 @@ void belief_moments(double* p, double* S, double* moments, double *value, int a)
 
 /* ---------------------- Routines to store data --------------------------- */
 
-void Store_agent_info(vectint& agent_info, const int t, const int iag, const int nh, const int iep){
+void Store_agent_info(vectint& agent_info, const int t, const int nh, const int iep){
   agent_info.push_back(iep);
   agent_info.push_back(t);
-  agent_info.push_back(iag);
-  agent_info.push_back(agent[iag].rA.x);
-  agent_info.push_back(agent[iag].rA.y);
+  agent_info.push_back(agent.rA.x);
+  agent_info.push_back(agent.rA.y);
   agent_info.push_back(nh);
-  agent_info.push_back(manhattan(agent[iag].rA.x,agent[iag].rA.y,round(source.x),round(source.y)));
+  agent_info.push_back(manhattan(agent.rA.x,agent.rA.y,round(source.x),round(source.y)));
 }
 
 void Store_source_info(vect& source_info, const int t, const int iep){
@@ -191,12 +188,9 @@ static inline string double_to_string(const double a, const int precision){
 string get_name_params_general(const int n, const int iep){
     string a;
     
-    if(dns_data)
-        a = "dnsData_cThr" + int_to_string(c_thr);
-    else
-        a = "rate" + double_to_string(source.para.Rate,2) + "_lambda" + double_to_string(source.para.Lambda,2) + "_wind" + double_to_string(source.para.Wind,2);
+    a = "rate" + double_to_string(source.para.Rate,2) + "_lambda" + double_to_string(source.para.Lambda,2) + "_wind" + double_to_string(source.para.Wind,2);
     
-    a += "_taup" + double_to_string(source.para.Taup,2) + "_Dr" + double_to_string(source.para.Dr,2) + "_agV" + int_to_string(agent[0].vel) + "_iep" + int_to_string(iep) + "_n" + int_to_string(n);
+    a += "_taup" + double_to_string(source.para.Taup,2) + "_Dr" + double_to_string(source.para.Dr,2) + "_agV" + int_to_string(agent.vel) + "_iep" + int_to_string(iep) + "_n" + int_to_string(n);
     
     return a;
 }
@@ -204,15 +198,11 @@ string get_name_params_general(const int n, const int iep){
 string get_name_params_specific(const int Nepis, const int n){
     string a;
     
-    if(dns_data)
-        a = "dnsData_cThr" + int_to_string(c_thr);
-    else
-        a = "rate" + double_to_string(source.para.Rate,2) + "_lambda" + double_to_string(source.para.Lambda,2) + "_wind" + double_to_string(source.para.Wind,2);
+    a = "rate" + double_to_string(source.para.Rate,2) + "_lambda" + double_to_string(source.para.Lambda,2) + "_wind" + double_to_string(source.para.Wind,2);
     
-    a += "_taup" + double_to_string(source.para.Taup,2) + "_Dr" + double_to_string(source.para.Dr,2) + "_agV" + int_to_string(agent[0].vel) + "_Nag" + int_to_string(Nagents) + "_NEpis" + int_to_string(Nepis) + "_weights";
+    a += "_taup" + double_to_string(source.para.Taup,2) + "_Dr" + double_to_string(source.para.Dr,2) + "_agV" + int_to_string(agent.vel) + "_Nag1_NEpis" + int_to_string(Nepis) + "_weights";
 
-    for(int iag=0;iag<Nagents;iag++)
-        a += double_to_string(agent[iag].weight,2) + "_";
+    a += double_to_string(agent.weight,2) + "_";
         
     if(Nhits==2)
         a += "binary_"; 
@@ -232,15 +222,11 @@ string get_name_params_specific_epis(const int Nepis, const int n, const int iep
     string a;
     
     
-    if(dns_data)
-        a = "dnsData_cThr" + int_to_string(c_thr);
-    else
-        a = "rate" + double_to_string(source.para.Rate,2) + "_lambda" + double_to_string(source.para.Lambda,2) + "_wind" + double_to_string(source.para.Wind,2);
+    a = "rate" + double_to_string(source.para.Rate,2) + "_lambda" + double_to_string(source.para.Lambda,2) + "_wind" + double_to_string(source.para.Wind,2);
     
-    a += "_taup" + double_to_string(source.para.Taup,2) + "_Dr" + double_to_string(source.para.Dr,2) + "_agV" + int_to_string(agent[0].vel) + "_Nag" + int_to_string(Nagents) + "_NEpis" + int_to_string(Nepis) + "_Episode" + int_to_string(iep) + "_weights";
+    a += "_taup" + double_to_string(source.para.Taup,2) + "_Dr" + double_to_string(source.para.Dr,2) + "_agV" + int_to_string(agent.vel) + "_Nag1_NEpis" + int_to_string(Nepis) + "_Episode" + int_to_string(iep) + "_weights";
     
-    for(int iag=0;iag<Nagents;iag++)
-        a += double_to_string(agent[iag].weight,2) + "_";
+    a += double_to_string(agent.weight,2) + "_";
     
     if(Nhits==2)
         a += "binary_";
@@ -258,15 +244,11 @@ string get_name_params_specific_epis(const int Nepis, const int n, const int iep
 string get_name_params_specific_time(const int Nepis, const int n, const int iep, const int t){
     string a;
     
-    if(dns_data)
-        a = "dnsData_cThr" + int_to_string(c_thr);
-    else
-        a = "rate" + double_to_string(source.para.Rate,2) + "_lambda" + double_to_string(source.para.Lambda,2) + "_wind" + double_to_string(source.para.Wind,2);
+    a = "rate" + double_to_string(source.para.Rate,2) + "_lambda" + double_to_string(source.para.Lambda,2) + "_wind" + double_to_string(source.para.Wind,2);
     
-    a += "_taup" + double_to_string(source.para.Taup,2) + "_Dr" + double_to_string(source.para.Dr,2) + "_agV" + int_to_string(agent[0].vel) + "_Nag" + int_to_string(Nagents) + "_NEpis" + int_to_string(Nepis) + "_Episode" + int_to_string(iep) + "_t" + int_to_string(t) + "_weights";
+    a += "_taup" + double_to_string(source.para.Taup,2) + "_Dr" + double_to_string(source.para.Dr,2) + "_agV" + int_to_string(agent.vel) + "_Nag1_NEpis" + int_to_string(Nepis) + "_Episode" + int_to_string(iep) + "_t" + int_to_string(t) + "_weights";
     
-    for(int iag=0;iag<Nagents;iag++)
-        a += double_to_string(agent[iag].weight,2) + "_";
+    a += double_to_string(agent.weight,2) + "_";
     
     if(Nhits==2)
         a += "binary_";

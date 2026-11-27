@@ -17,10 +17,10 @@ double boundaries(double x, int iL) {
 
 //Mean hit rate given by stochastic model of the environment
 double MeanHitRate(model_type M,int sx,int sy,int ax,int ay){
-  double ss;
   double fac,dx,dy,d,dt=1.0;
 
-  ss=M.Wind/(2*M.Diff);
+  double ss=M.Wind/(2*M.Diff);
+
   //fac=1./log(M.Lambda/M.Radius);   //for rate
   fac=1./(2*M_PI*M.Diff);  //for concentration
  
@@ -33,7 +33,7 @@ double MeanHitRate(model_type M,int sx,int sy,int ax,int ay){
   d=sqrt(dx*dx+dy*dy);
 
   if(d>0)
-    return dt*M.Rate*fac*gsl_sf_bessel_K0(d/M.Lambda); //*exp(-ss*dx); //Wind in negative x direction
+    return dt*M.Rate*fac*gsl_sf_bessel_K0(d/M.Lambda)*exp(-ss*dx); //Wind in negative x direction
   else{
 	return 1e8;
     //fprintf(stderr, "Hit rate not defined on the source!\n");
@@ -77,19 +77,17 @@ int move_continuous_source(double TOTAL_TIME, bool check_alive) {
     double TUMBLE_TIME = source.para.Taup;
     double D_R = source.para.Dr;
 
-    int i,j,k,t,iag=0;
+    int i,j,k,t;
     int src_found,found;
     double dx,dy;
     int num_emit,N_tracers_alive;
     int steps = (int)(TOTAL_TIME / RT_dt);
     bool stop;
 
-    //printf("Wrong model coeff: %.3f\n", V0/sqrt(TRACER_DIFFUSION/DECAY_TIME));
-    //2,5,10,25
-    
+/* 
     int x0 = round(source.x);
     int y0 = round(source.y);
-
+*/
     src_found = 0;
     stop=false;
     t=0;
@@ -112,8 +110,8 @@ int move_continuous_source(double TOTAL_TIME, bool check_alive) {
         source.y  = boundaries(source.y, NY);
 
 //check found
-	dx = fabs(agent[iag].rA.x-source.x); dx = min(dx,NX-dx);
-	dy = fabs(agent[iag].rA.y-source.y); dy = min(dy,NY-dy);
+	dx = fabs(agent.rA.x-source.x); dx = min(dx,NX-dx);
+	dy = fabs(agent.rA.y-source.y); dy = min(dy,NY-dy);
 	if(dx*dx+dy*dy<=2) src_found=1;
 
         // Emit new tracers
