@@ -15,7 +15,7 @@ INCLUDES =
 default: search post
 
 search: ../src/main.cc
-	${CC} -o multiagent_search ../src/main.cc ${CFLAGS} ${INCLUDES} ${FLAGS}
+	${CC} -o agent_search ../src/main.cc ${CFLAGS} ${INCLUDES} ${FLAGS}
 
 clean:
 	rm -rf *.o 
@@ -23,5 +23,5 @@ clean:
 
 post:
 	@echo "compiled"
-	@echo "output is: multiagent_search"
+	@echo "output is: agent_search"
 
