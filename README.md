@@ -36,9 +36,8 @@ where `E` is the index supplied at runtime.
 
 ## 3. Compilation options
 
-The `Makefile` provides options to configure the simulations:
+The `Makefile` provides the following option to configure the simulations:
 
-- **Diagonal move:** `DIAG` allows the agent to move along diagonal neighboring points.
 - **Belief output:** `PRINTBELIEF` saves the belief field at every time step and for every episode. This option can be memory-intensive.
 
 ## 4. Markov Decision Process (MDP)

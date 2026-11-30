@@ -157,14 +157,10 @@ void init_problem(){
   }
 //agent
   step = (vec2d *) malloc(Nactions_agt*sizeof(vec2d));
-#ifndef DIAG
   step[0].x= DX;step[0].y=0; //right
   step[1].x= -DX;step[1].y=0; //left
   step[2].x= 0;step[2].y= DX; //up
   step[3].x= 0;step[3].y= -DX; //down
-#else
-  step = step_src;
-#endif
 
   //Initialize likelihood
   init_likelihood();
@@ -204,11 +200,7 @@ void init_problem(){
 	double discount;
 	int epoch = 500;
 	char Cfname[128];
-#ifdef DIAG		
-	char which[] = "diag_move";
-#else
 	char which[] = "diag";
-#endif
 
         iread=fscanf(fpara,"%lf",&discount);
 	Qvalues = (double *) malloc(sizeof(double)*NX*NY*Nactions_src*Nactions_agt);

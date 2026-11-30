@@ -63,10 +63,6 @@ for(a=0;a<Nactions_agt;a++){
 
     val = -1.;
 
-#ifdef DIAG
-    if(a==4) val = DBL_MAX;
-#endif
-
    //Check if within arena
 #ifdef periodic_BC
     rnew.x = (rnew.x+NX)%NX;

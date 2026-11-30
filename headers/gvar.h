@@ -36,11 +36,7 @@ int NS;                     //Lattice size for belief
 int NTX,NTY,NTS;            //Lattice size for likelihood
 int DX;                     //Grid spacing
 int ag_sz=1;                //Size of the agent
-#ifdef DIAG
-int Nactions_agt=9;
-#else
 int Nactions_agt=4;   //Number of actions of agent
-#endif
 int Nactions_src=9;   //Number of actions of src 
 
 int Nhits,tMax;                    //Max possible hits and max possible time 

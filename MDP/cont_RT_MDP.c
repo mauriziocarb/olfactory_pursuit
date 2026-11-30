@@ -135,7 +135,6 @@ int main(int argc, char *argv[]){
 	}
 	}
 
-#ifndef DIAG
 	int Nactions_agn = 4;
         int action_agn[Nactions_agn][2];
         action_agn[0][0]= 1; action_agn[0][1]=0; //right
@@ -143,11 +142,6 @@ int main(int argc, char *argv[]){
         action_agn[2][0]= 0; action_agn[2][1]= 1; //up
         action_agn[3][0]= 0; action_agn[3][1]=-1; //down
 //        action_agn[4][0]= 0; action_agn[4][1]=0; //stay
-#else
-	int Nactions_agn = 9;
-        int **action_agn;
-        action_agn = action_src;
-#endif
 
 //allocate
 	values = (double *) calloc(NS, sizeof(double));
@@ -270,11 +264,7 @@ int main(int argc, char *argv[]){
 		for(s=0;s<NS;s++) values[s] = new_values[s];
 
 		if (epoch%100==0) {
-#ifdef DIAG		
-			char which[] = "diag_move";
-#else
 			char which[] = "diag";
-#endif
 			sprintf(fname, "output/%s_values_epoch_%d_vel_%d_tau_%.3f_Dr_%.3f_disc_%.3f.bin", which, epoch, vel, tau, Dr, gamma);
 			file = fopen(fname, "wb"); 
 			fwrite(values, sizeof(double), NS, file);
