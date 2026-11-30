@@ -3,8 +3,8 @@ void place_source(vec2d rS){
     double r;
     int i;
     
-    source.rS.x=rS.x;// NX/2+10;  //
-    source.rS.y=rS.y; //NY/2-20;  //
+    source.rS.x=rS.x;
+    source.rS.y=rS.y;
 
     // invariant prob for source velocity
     r = drand48();
@@ -13,7 +13,7 @@ void place_source(vec2d rS){
     else
 	    i = Nactions;
 
-    source.actionS = min(Nactions-1,i); //0; //
+    source.actionS = min(Nactions-1,i);
 
 }
 
@@ -45,6 +45,7 @@ void sample_source(double* p){
     string fname;
 
     ps = (probmap *) malloc(sizeof(probmap)*Nsize);
+//    uncomment to save an ensemble of initial conditions
 //    state_array = (double *) malloc(sizeof(double)*Nsamples*3);
 
     for(k=0;k<Nsize;k++){
@@ -72,7 +73,7 @@ void sample_source(double* p){
 	    source.rS.y = k/(Nactions+1)-source.rS.x*NY;
 	    source.actionS = k - (Nactions+1)*(source.rS.x*NY + source.rS.y);
 
- 	    //ensemble of initial conditions	    
+//    uncomment to save an ensemble of initial conditions
  	    /*
 	    state_array[3*i+0] = source.rS.x;
 	    state_array[3*i+1] = source.rS.y;
@@ -81,6 +82,7 @@ void sample_source(double* p){
 
     }
 
+//    uncomment to save an ensemble of initial conditions
     /* 
     fname="test_init_sorted.bin";
     Save_binary_double(fname,state_array,Nsamples*3);
