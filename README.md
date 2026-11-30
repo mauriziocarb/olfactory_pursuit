@@ -97,7 +97,7 @@ Run the solver as:
 ./rt.x Taup Dr
 ```
 
-The code will store the transition matrix in the text file Tau{Taup}-Dr{Dr}.dat, and its symmetrized version in Tau{Taup}-Dr{Dr}.sym. This will be then used at runtime by the MDP and agent_search codes.
+The code will store the transition matrix in the text file Tau{Taup}-Dr{Dr}.dat, and its symmetrized version (see Fig. S2 of the associated paper) in Tau{Taup}-Dr{Dr}.sym. This will be then used at runtime by the MDP and agent_search codes.
 
 ## 6. Input file: `settings.para.nE`
 

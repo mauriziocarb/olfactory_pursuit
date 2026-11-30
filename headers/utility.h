@@ -120,9 +120,6 @@ void belief_moments(double* p, double* S, double* moments, double *value, int a)
 	  dist_y = agent.rA.y - j;
 #ifdef periodic_BC
 	  relpos = ((dist_x+NX)%NX)*NY + (dist_y+NY)%NY;
-#else
-//reflective or stand: Q defined on 0....2*NX-1
-	  relpos = (dist_x+NX)*NY + dist_y+NY;
 #endif
           for(u=0;u<Nactions_src;u++){
   	      s = Nactions_src*relpos + u;

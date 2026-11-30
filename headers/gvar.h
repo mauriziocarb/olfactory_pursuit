@@ -42,7 +42,6 @@ int Nactions_src=9;   //Number of actions of src
 int Nhits,tMax;                    //Max possible hits and max possible time 
 int run_index;                     //To avoid overwriting files
 int encounters,touch_border_count; //Number of agents encounters and times it touched the border
-int different_weights;             //0=homogeneous, otherwise heterogenous policy weights
 double **Likelihood;
 double *prop_belief, *belief, *bmoments;         //Shared belief and its first 2 moments  
 double *belief_marginal_rS, *belief_marginal_uS;   	//Source postion marginal

@@ -176,18 +176,7 @@ void init_problem(){
   belief_marginal_uS=(double *) malloc(sizeof(double)*Nactions_src);
   
   //Allocate moments of the belief
-  bmoments = (double*) malloc(sizeof(double)*4);
-  
-  //Allocate history of hits in time and space and init to zero empirical likelihood
-  #ifdef HITS_FROM_FILE
-  //hits in time and space
-   hits = (int **) malloc(tMax*sizeof(int *));
-   for(int it=0;it<tMax;it++)
-       hits[it] = (int *) malloc(NS*sizeof(int));
-
-   emp_lk = (double *) calloc(NS, sizeof(double));
-  #endif
-   
+  bmoments = (double*) malloc(sizeof(double)*4); 
 
    //transition probability of source, actual and model
    inv_prob = (double *) malloc(Nactions_src*sizeof(double));

@@ -12,13 +12,7 @@ double renormalize_belief(double *p, int ix,int iy, int actionA, int vel){
         for(jj=-ag_sz-max(ay,0);jj<1+ag_sz-min(ay,0);jj++){
             for(u=0;u<Nactions_src;u++){
 #ifdef periodic_BC
-                k = Nactions_src*(((ix+ii+NX)%NX)*NY+(iy+jj+NY)%NY)+u; //stato = x and u
-#elif defined(reflective_BC)
-                int i = ix+ii;
-                if(i<0) i=-i; if(i>=NX) i=NX-1-(i-NX+1);
-                int j = iy+jj;
-                if(j<0) j=-j; if(j>=NY) j=NY-1-(j-NY+1);
-                k = Nactions_src*(i*NY + j) + u;
+                k = Nactions_src*(((ix+ii+NX)%NX)*NY+(iy+jj+NY)%NY)+u; //state = x and u
 #else
                 k = Nactions_src*((min(max(ix+ii, 0),NX-1))*NY + min(max(iy+jj, 0),NY-1))+u;
 #endif

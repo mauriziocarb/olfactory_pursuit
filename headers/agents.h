@@ -85,8 +85,8 @@ for(a=0;a<Nactions_agt;a++){
 #ifdef periodic_BC
 	  relpos = ((dist_x+NX)%NX)*NY + (dist_y+NY)%NY;
 #else
-//reflective or stand: Q defined on 0....2*NX-1
-	  relpos = (dist_x+NX)*NY + dist_y+NY;
+	  printf("BC: not implemented error.\n");
+	  exit(1);
 #endif
           for(u=0;u<Nactions_src;u++){
   	      s = Nactions_src*relpos + u;

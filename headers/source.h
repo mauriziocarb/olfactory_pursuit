@@ -109,7 +109,7 @@ int move_continuous_source(double TOTAL_TIME, bool check_alive) {
 	if(dx*dx+dy*dy<=2) src_found=1;
 
         // Emit new tracers
-        num_emit = randpoisson(EMISSION_RATE * RT_dt); //check
+        num_emit = randpoisson(EMISSION_RATE * RT_dt);
         for (j = 0; j < num_emit; j++) {
             // Find a free (dead) slot
             found = 0;
