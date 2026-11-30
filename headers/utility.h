@@ -23,7 +23,7 @@ int rndPoisson(double mean){
   }
 }
 
-// Poisson distribution 
+// Poisson distribution (in the associated paper Nhits=2, bynary detection)
 double Poisson(double mean, int k){
   if(Nhits>2)
     return (k==0) ? exp(-mean) : Poisson(mean,k-1)*mean/k;
@@ -106,7 +106,7 @@ void belief_moments(double* p, double* S, double* moments){
 	S[1]/=log(2.);
 	S[2]/=log(2.);
 
-	////belief
+	////likelihood
 	k = NY*source.rS.x + source.rS.y;
 	S[3] = p_x[k];
 	S[4] = p_u[source.actionS];
@@ -311,9 +311,9 @@ void compute_transition_matrix(double ***P, double **p_inv,
         for(j = 0; j < Nactions; j++){
 
             if(i == j)
-                M[i][j] = (1. - .75 * alpha) * eps;  //eps
+                M[i][j] = (1. - .75 * alpha) * eps;
             else
-                M[i][j] =.25 * alpha * eps;   //(1-eps)/3.; 
+                M[i][j] =.25 * alpha * eps; 
         }
     }
 
@@ -321,12 +321,12 @@ void compute_transition_matrix(double ***P, double **p_inv,
     j = Nactions;
 
     for(i = 0; i < Nactions + 1; i++)
-        M[i][j] = 1. - eps;  //0
+        M[i][j] = 1. - eps;
 
     // From the "stay/source" state to one of the four directions
     i = Nactions;
     for(j = 0; j < Nactions; j++)
-        M[i][j] = eps / Nactions;   //1./Nactions; //
+        M[i][j] = eps / Nactions;
 
 
     // Copy bulk matrix to the 9 spatial boundary configurations
@@ -337,13 +337,13 @@ void compute_transition_matrix(double ***P, double **p_inv,
                 P[k][i][j] = M[i][j];
 
         for(i = 0; i < Nactions; i++)
-            p_inv[k][i] = eps / Nactions;   //1./Nactions; //
+            p_inv[k][i] = eps / Nactions;
 
-        p_inv[k][Nactions] = 1. - eps; //0
-
+        p_inv[k][Nactions] = 1. - eps; 
+		
     }
 
-
+//for reflective boundaries only:
 #ifndef periodic_BC
     for(k = 0; k < 3; k++){
 
@@ -405,8 +405,8 @@ void compute_transition_matrix(double ***P, double **p_inv,
         for(i = 0; i < Nactions + 1; i++){
         for(j = 0; j < Nactions + 1; j++)
 	       	printf("%f ", P[3][i][j]);
-	printf("\n");
-	}
+		printf("\n");
+		}
 
     // Check that every row of every transition matrix sums to 1
     for(k = 0; k < 9; k++){
