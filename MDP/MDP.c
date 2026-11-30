@@ -8,9 +8,6 @@
 #define NMOVE 4
 #define NP 9
 
-// Uncomment to enable periodic boundary conditions
-// #define periodic_BC 
-
 enum {
     RIGHT = 0,
     LEFT  = 1,
@@ -27,7 +24,6 @@ static const int action[NA][2] = {
     { 0,  0}    /* stay  */
 };
 
-/* FIX: Safe modulo for negative numbers in C */
 int pmod(int x, int N) {
     int r = x % N;
     return r < 0 ? r + N : r;
@@ -72,30 +68,28 @@ void compute_transition_matrix(double ***P, double **p_inv, double alpha, double
     double sum;
     double **M = P[4]; // bulk transition matrix
 
-	//NEVERSTOP
     for(i = 0; i < NA-1; i++){
         for(j = 0; j < NA-1; j++){
-            if(i == j) M[i][j] = eps; //(1. - .75 * alpha) * eps;
-            else       M[i][j] = (1-eps)/3.; //.25 * alpha * eps;
+            if(i == j) M[i][j] = (1. - .75 * alpha) * eps;
+            else       M[i][j] = .25 * alpha * eps;
         }
     }
 
     j = NA-1;
-    for(i = 0; i < NA; i++) M[i][j] = 0; //1. - eps;
+    for(i = 0; i < NA; i++) M[i][j] = 1. - eps;
 
     i = NA-1;
-    for(j = 0; j < NA-1; j++) M[i][j] = 1/(NA-1.); //eps / (NA-1);
+    for(j = 0; j < NA-1; j++) M[i][j] = eps / (NA-1);
 
     for(k = 0; k < 9; k++){
         for(i = 0; i < NA; i++)
             for(j = 0; j < NA; j++)
                 P[k][i][j] = M[i][j];
 
-	//NEVERSTOP
         for(i = 0; i < NA-1; i++)
-            p_inv[k][i] = 1/(NA-1.); //eps / (NA-1);
+            p_inv[k][i] = eps / (NA-1);
 
-        p_inv[k][NA-1] = 0; //1. - eps;
+        p_inv[k][NA-1] = 1. - eps;
     }
 
 #ifndef periodic_BC
@@ -248,8 +242,6 @@ int main(int argc, char *argv[]) {
     for (epoch = 0; epoch < Nepochs; epoch++) {
         max_delta = 0.;
 
-//check Qmatrix codice vecchio nuovo
-
 #ifdef periodic_BC
         int dx, dy;
         for (dx = 0; dx < NX; dx++) {
@@ -259,7 +251,7 @@ int main(int argc, char *argv[]) {
                     max_val = -DBL_MAX;
                     best_act = STAY;
 
-                    /* FIX: dx, dy are already relative. Origin (0,0) is when they coincide. */
+                    /* dx, dy are already relative. Origin (0,0) is when they coincide. */
                     int px = periodic_dist(dx, 0, NX);
                     int py = periodic_dist(dy, 0, NY);
                     if (px * px + py * py <= sight_sq) {
@@ -272,7 +264,7 @@ int main(int argc, char *argv[]) {
                     for (a = 0; a < NA; a++) {
                         action_value = 0.0;
                         for (a_s = 0; a_s < NA; a_s++) {
-                            /* FIX: Incorporate both agent and source actions into the relative transition */
+                            /* Incorporate both agent and source actions into the relative transition */
                             int dxp = pmod(dx + vel * action[a][0] - action[a_s][0], NX);
                             int dyp = pmod(dy + vel * action[a][1] - action[a_s][1], NY);
 
@@ -282,7 +274,7 @@ int main(int argc, char *argv[]) {
                             double r = (pxp * pxp + pyp * pyp <= sight_sq) ? 1.0 : 0.0;
                             sp = state_index_periodic(dxp, dyp, a_s, NX, NY);
                             
-                            /* FIX: Synchronous update utilizing values (V_t) instead of in-place modified values */
+                            /* Synchronous update utilizing values (V_t) instead of in-place modified values */
                             action_value += P[4][ao_s][a_s] * (r + gamma * values[sp]);
                         }
 
@@ -310,7 +302,7 @@ int main(int argc, char *argv[]) {
                             max_val = -DBL_MAX;
                             best_act = STAY;
 
-                            /* FIX: Match terminal state condition properly against sight_sq */
+                            /* Match terminal state condition properly against sight_sq */
                             int dist_sq = (xa - xs) * (xa - xs) + (ya - ys) * (ya - ys);
                             if (dist_sq <= sight_sq) {
                                 values_new[s] = 0.0;
@@ -342,7 +334,7 @@ int main(int argc, char *argv[]) {
                                     sp = state_index_dense(xap, yap, xsp, ysp, a_s, NX, NY);
                                     double r = (dxp * dxp + dyp * dyp <= sight_sq) ? 1.0 : 0.0;
 
-                                    /* FIX: Synchronous update */
+                                    /* Synchronous update */
                                     action_value += P[k][ao_s][a_s] * (r + gamma * values[sp]);
                                 }
 
@@ -360,7 +352,7 @@ int main(int argc, char *argv[]) {
             }
         }
 #endif
-        /* FIX: Apply synchronous updates to values and calculate proper Bellman residual */
+        /* Apply synchronous updates to values and calculate proper Bellman residual */
         for (s = 0; s < NS_train; s++) {
             delta = fabs(values_new[s] - values[s]);
             if (delta > max_delta) max_delta = delta;
