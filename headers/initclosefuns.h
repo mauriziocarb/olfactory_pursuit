@@ -103,7 +103,7 @@ void init_problem(){
   source.para.eps   = Epsilon; 
   source.para.alpha = Alpha;
   
-  //Read source and first agent positions --- it is needed ONLY if HITS_FROM_FILE
+  //Read source and agent initial positions
   iread=fscanf(fpara,"%d %d %d %d",&given_rS.x,&given_rS.y,&given_rA.x,&given_rA.y);
   
       //Write source info
