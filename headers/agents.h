@@ -18,7 +18,7 @@ int dist_x,dist_y,s,u;
 long state;
 vec2d rnew;
 double *pp;
-double cum,val,tmp,TOLL=2.*DBL_EPSILON;//1./(1.*Nactions*NS);
+double cum,val,tmp,TOLL=2.*DBL_EPSILON;
 double JJ[Nactions],minJ,probfound,probnh;
 double ES,ES_nh,SS,EMD,MD,EQvalue; 
 int memsize = NS*(Nactions+1)*sizeof(double);
@@ -57,14 +57,12 @@ for(a=0;a<Nactions;a++){
     for(i=0;i<NX;i++){
        for(j=0;j<NY;j++){
 #ifdef periodic_BC
-	  dist_x = agent.rA.x - i;
-	  dist_y = agent.rA.y - j;
-	  //relpos = ((dist_x+NX)%NX)*NY + (dist_y+NY)%NY;
-          for(u=0;u<Nactions+1;u++){
-		s = state_index_periodic(dist_x, dist_y, u);
-  	      //s = (Nactions+1)*relpos + u;
+	     dist_x = agent.rA.x - i;
+	     dist_y = agent.rA.y - j;
+           for(u=0;u<Nactions+1;u++){
+		      s = state_index_periodic(dist_x, dist_y, u);
               EQvalue += Qvalues[(Nactions+1)*s+a]*pp[(Nactions+1)*(i*NY+j)+u];
-	  }
+	       }
 #elif defined(reflective_BC)
           for(u=0;u<Nactions+1;u++){
 	      state = state_index_dense(agent.rA.x, agent.rA.y, i,j, u);
@@ -88,7 +86,7 @@ for(a=0;a<Nactions;a++){
             if (probnh>0.) ES_nh -= (1.-probfound)*probnh*log(probnh);
             EMD+=(1.-probfound)*probnh*MD;
 	}else{
-            //printf("suppongo trovata con azione %d al tempo %d\n", a, time+1);
+            printf("WARNING, agent is sure it will find the target taking action %d at time %d\n", a, time+1);
             free(pp);
 	    return a;
 	}
@@ -103,15 +101,12 @@ for(a=0;a<Nactions;a++){
             if (probnh>0.) ES_nh -= (1.-probfound)*probnh*log(probnh);
             EMD+=(1.-probfound)*probnh*MD;
     }else{
-            printf("suppongo trovata con azione %d al tempo %d\n", a, time+1);
+            printf("WARNING, agent is sure it will find the target taking action %d at time %d\n", a, time+1);
             free(pp);
 	    return a;
     }
-#ifdef ENTROT
-    val = ES_nh;
-#elif defined(MDP)
+#if defined(MDP)
     val = (1.0-agent.weight)*ES - agent.weight*EQvalue;
-    //JJ[a] = (1.0-agent.weight)*(pow(2,ES-1.0)-0.5) - agent.weight*(NX+NY)*0.5*EQvalue;
 #else
     val = (1.0-agent.weight)*(pow(2,ES-1.0)-0.5) + agent.weight*EMD;
 #endif
@@ -121,7 +116,7 @@ for(a=0;a<Nactions;a++){
     Qv[2*a]   = ES;
     Qv[2*a+1] = EQvalue;
 
-//mau order JJ
+//order JJ
     JJ[a] = val;
     actions[a] = a;
     for(k=a-1;k>=0;k--){
