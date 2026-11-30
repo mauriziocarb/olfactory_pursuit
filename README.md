@@ -155,8 +155,6 @@ output/
 ├── Source_info/
 ├── Belief_info/
 ├── Time_statistics/
-├── Concentration/
-└── Likelihood/
 ```
 
 The output files are stored in binary format.
@@ -176,10 +174,10 @@ The `Agents_info` files contain one record for each agent and time step. Each re
 
 The Manhattan distance is defined as:
 
-\[
+$$
 d_1 = |x_{\mathrm{agent}}-x_{\mathrm{source}}|
      + |y_{\mathrm{agent}}-y_{\mathrm{source}}|.
-\]
+$$
 
 ### 6.2 Source information
 
@@ -193,7 +191,23 @@ The `Source_info` files contain one record per time step:
 | 4 | `y_source` | Source y-coordinate. |
 | 5 | `actionS` | Source action at that time step. |
 
-### 6.3 Time statistics
+
+### 6.3 Belief information
+
+The `Belief_info` files contain one record per time step:
+
+| Index | Quantity | Description |
+|---|---|---|
+| 1 | `episode` | Episode index. |
+| 2 | `t` | Time. |
+| 3-6 | `Moments` | Moments of order 1 and 2 of expected x and y of the source. |
+| 7-9 | `Entropies` | Entropy of the joint **x-u** (source position and velocity) belief; Entropy of belief marginalized over **u**; Entropy of belief marginalized over **x**. |
+| 10-12 | `Likelihoods` | Belief on source position evaluated at the actual source position; belief over source velocity evaluated at the actual source velocity; belief over source state evaluated at the actual source state. |
+| 13-20 | `Values` | Entropy and MDP value corresponding to each agent action. |
+
+The code compiled with PRINTBELIEF flag will store in this directory binary files containing the full belief at each time step.
+
+### 6.4 Time statistics
 
 The `Time_statistics` files contain one record for each completed episode:
 
