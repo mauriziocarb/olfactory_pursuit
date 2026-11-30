@@ -38,7 +38,7 @@ where `E` is the index supplied at runtime.
 
 The `Makefile` provides several options to configure the simulations:
 
-- **Boundary conditions:** `periodic_BC` or `reflective_BC`, to select periodic or reflective boundary conditions.
+- **Boundary conditions:** `periodic_BC` or `reflective_BC`, to select periodic or reflective boundary conditions. Notice that they require their respective periodic/reflective Q-matrices computed beforehand by solving the MDP (see Section 4).
 - **Belief representation:** `b_xonly` uses a belief marginalized over the target's velocity, as discussed in the paper.
 - **Belief output:** `PRINTBELIEF` saves the belief field at every time step and for every episode. This option can be memory-intensive.
 
