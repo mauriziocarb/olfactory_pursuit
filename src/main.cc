@@ -85,7 +85,7 @@ int main(int argc,char *argv[]){
       cout << agent.rA.x << "   " << agent.rA.y << endl;
 
       //Initialize and renormalize belief
-      init_belief(belief); //uniforme + prop invariante
+      init_belief(belief); //uniform in space * invariant probability for target velocity
       renormalize_belief(belief,agent.rA.x,agent.rA.y,4,agent.vel); //a=4 stands, zero only on square
 
       //Perform measurement and update belief
@@ -260,4 +260,5 @@ int main(int argc,char *argv[]){
   print_time(start_time,end_time);
  
   exit(0);  
+	
 }
