@@ -27,7 +27,7 @@ double renormalize_belief(double *p, int ix, int iy, int actionA, int vel) {
         for (jj = -ag_sz - max(ay, 0); jj < 1 + ag_sz - min(ay, 0); jj++) {
             for (u = 0; u < Nactions + 1; u++) {
 #ifdef periodic_BC
-                k = (Nactions + 1) * (((ix + ii + NX) % NX) * NY + (iy + jj + NY) % NY) + u; // stato = x and u
+                k = (Nactions + 1) * (((ix + ii + NX) % NX) * NY + (iy + jj + NY) % NY) + u; // state = x and u
 #else
                 i = ix + ii;
                 j = iy + jj;
@@ -41,7 +41,7 @@ double renormalize_belief(double *p, int ix, int iy, int actionA, int vel) {
     }
 
     if (pfound >= 1.) {
-        printf("warning we nullified the entire belief %e\n", pfound);
+        printf("warning, agent nullified the entire belief %e\n", pfound);
         // exit(17);
     } else {
         norm = 1.0 / (1.0 - pfound);
@@ -57,23 +57,23 @@ void propagate_belief(double *p, double *pp) {
     double *a, **TM, sum;
 
 #ifdef b_xonly
-    marginalize_u(p); // b(x) p_inv(u)
+    marginalize_u(p); // b(x) p_inv(u) see Setion 2 of the paper or Supplementary Material.
 #endif
 
     for (a = pp; a < pp + (Nactions + 1) * NS; ++a) *a = 0.;
 
     for (i = 0; i < NX; i++) {
         for (j = 0; j < NY; j++) {
-            for (ubc = 0; ubc < Nactions + 1; ubc++) {  // ii, jj, u stato vecchio
+            for (ubc = 0; ubc < Nactions + 1; ubc++) {  // ii, jj, u: target's old state
 	    
 	        u = ubc;
 #ifdef periodic_BC
 	        ii = (i - step[u].x + NX) % NX;
-                jj = (j - step[u].y + NY) % NY;
+            jj = (j - step[u].y + NY) % NY;
 #else
 	        ii = i - step[u].x;
-                jj = j - step[u].y;
-		if(ii<0 || jj<0 || ii>=NX || jj>=NY) continue;
+            jj = j - step[u].y;
+		    if(ii<0 || jj<0 || ii>=NX || jj>=NY) continue;
 #endif
                 // Motion boundary class mapping consistent with MDP
                 Itm = (i == 0) ? 0 : (i == NX - 1) ? 2 : 1;
