@@ -129,7 +129,7 @@ int main(int argc, char *argv[]){
 
 
 
-	//Simmetrizzazione
+	//Symmetries
 	double pp[9];
 	pp[4]=0.0;
 	pp[0]=pp[2]=pp[6]=pp[8]=(h[0]+h[2]+h[6]+h[8])/(4.0*norm);
@@ -175,8 +175,6 @@ int main(int argc, char *argv[]){
 	  }
 	  fprintf(foutS,"\n");
 	}
-
-
 
   exit(1);
 }  
