@@ -211,8 +211,6 @@ void init_problem(){
   iread=system(("mkdir -p "+fname).c_str());
   fname="../output/Time_statistics/";
   iread=system(("mkdir -p "+fname).c_str());
-  fname="../output/Likelihood/";
-  iread=system(("mkdir -p "+fname).c_str());
 
 }
 
