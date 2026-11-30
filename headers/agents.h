@@ -47,10 +47,7 @@ for(a=0;a<Nactions;a++){
  
     if (val<0) {
 
-        memcpy(pp,belief,memsize);
-#ifdef H_xonly
-	marginalize_u(pp);
-#endif
+    memcpy(pp,belief,memsize);
 
     EQvalue = 0.;
 #ifdef MDP
