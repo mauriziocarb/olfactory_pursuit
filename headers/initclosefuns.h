@@ -3,7 +3,7 @@ void init_belief(double *p){
   double fac;
   int i,j,s;
   int Itm, Jtm, k;
-  double *a,appo; //pert=0.;
+  double *a,appo;
 
     appo = 0.;
     for(i=0;i<NX;i++){
@@ -180,7 +180,7 @@ void init_problem(){
 	double discount;
 	char Cfname[192];
 
-        iread=fscanf(fpara,"%lf",&discount);
+    iread=fscanf(fpara,"%lf",&discount);
 
 #ifdef periodic_BC
 	int epoch = 500;
