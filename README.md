@@ -51,7 +51,7 @@ At runtime, the code loads the Q-matrix associated with the selected Markov Deci
 Go to the `MDP/` directory and compile the MDP solver. For example, the periodic-boundary solver can be compiled using:
 
 ```bash
-gcc -o periodic_MDP.x -Dperiodic_BC -O3 -lm
+gcc -o periodic_MDP.x -Dperiodic_BC -O3 -lm MDP.c
 ```
 
 Use the corresponding `reflective_BC` option for reflective boundary conditions.
