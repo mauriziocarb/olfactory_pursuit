@@ -3,7 +3,6 @@ void read_transition_matrix(double *prob, double **M){
    char fname[128];
 
    sprintf(fname, "../cont_RT/Tau%.3f-Dr%.3f.sym", source.para.Taup, source.para.Dr);
-  ///// //sprintf(fname, "../cont_RT/Tau0-Dr0.sym", tau, source.para.Dr); // test for infotaxis
    fpara=fopen(fname,"r");
 
    for (int i = 0; i < Nactions_src; i++){
@@ -54,7 +53,7 @@ int rndPoisson(double mean){
   }
 }
 
-// Poisson distribution 
+// Poisson distribution (Nhits=2 in the associated paper)
 double Poisson(double mean, int k){
   if(Nhits>2)
     return (k==0) ? exp(-mean) : Poisson(mean,k-1)*mean/k;
@@ -80,7 +79,6 @@ int manhattan(int ix1,int iy1,int ix2,int iy2){
 
 void compute_iMD(){
     agent.MD0 = manhattan(agent.rA.x,agent.rA.y,round(source.x),round(source.y));
-//printf("initial Manhattan %d\n", agent.MD0);
 }
 
 double dist(double x1,double y1,double x2,double y2){
@@ -294,6 +292,3 @@ void print_time(const clock_t start_time, const clock_t end_time)
         }
     }
 }
-
-
-

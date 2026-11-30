@@ -6,7 +6,7 @@ This repository contains the code used to simulate the olfactory search of a mov
 
 ## 1. Compilation
 
-To compile the code, go to the `bin/` directory, edit the `Makefile` to select the desired compilation options and paths, and execute:
+To compile the code, go to the `bin/` directory, edit the `Makefile` to select the desired compilation options and paths (GSL required), and execute:
 
 ```bash
 make
@@ -54,7 +54,7 @@ gcc -o periodic_MDP.x -Dperiodic_BC -O3 -lm cont_RT_MDP.c
 Run the solver as:
 
 ```bash
-./periodic_MDP.x N N V Taup Dr gamma epochs
+./periodic_MDP.x N N V Taup Dr gamma epochs 
 ```
 
 where:
@@ -162,8 +162,6 @@ output/
 ├── Source_info/
 ├── Belief_info/
 ├── Time_statistics/
-├── Concentration/
-└── Likelihood/
 ```
 
 The output files are stored in binary format.
@@ -183,10 +181,10 @@ The `Agents_info` files contain one record for each agent and time step. Each re
 
 The Manhattan distance is defined as:
 
-\[
+$$
 d_1 = |x_{\mathrm{agent}}-x_{\mathrm{source}}|
      + |y_{\mathrm{agent}}-y_{\mathrm{source}}|.
-\]
+$$
 
 ### 7.2 Source information
 
@@ -199,7 +197,23 @@ The `Source_info` files contain one record per time step:
 | 3 | `x_source` | Source x-coordinate. |
 | 4 | `y_source` | Source y-coordinate. |
 
-### 7.3 Time statistics
+The code compiled with PRINTBELIEF flag enabled stores in this folder binary files containing the coordinates and lifetime, at each time step, of the active tracers emitted by the source.
+
+### 7.3 Belief information
+
+The `Belief_info` files contain one record per time step:
+
+| Index | Quantity | Description |
+|---|---|---|
+| 1 | `episode` | Episode index. |
+| 2 | `t` | Time step. |
+| 3-6 | `moments` | Moments of order 1 and 2 of expected source position x and y. |
+| 7 | `Entropy` | Entropy of the full belief. |
+| 8 | `Value` | Expected value of the greedy/MDP part of the selected action. |
+
+The code compiled with PRINTBELIEF flag enabled stores in this folder binary files containing the belief at each time step.
+
+### 7.4 Time statistics
 
 The `Time_statistics` files contain one record for each completed episode:
 

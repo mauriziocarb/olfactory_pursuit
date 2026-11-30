@@ -83,7 +83,7 @@ void diag_transition_matrix(double **M, double Tau, double Dr, int Nactions){
 
 
 
-int main(int argc, char *argv[]){ //pass NX,NY,vel,epsilon,alpha
+int main(int argc, char *argv[]){
 
 	int NX, NY, NS, Nactions_src=9, vel=1;
 	int i,j,ao_s,s;
@@ -106,7 +106,6 @@ int main(int argc, char *argv[]){ //pass NX,NY,vel,epsilon,alpha
 
 	char fname[128];
 	FILE *file;
-//warning <=1	
 	int radius=1;
 
 
@@ -207,7 +206,7 @@ int main(int argc, char *argv[]){ //pass NX,NY,vel,epsilon,alpha
 				dist_x = dist(ip,0,NX);
 				dist_y = dist(jp,0,NY);
 				//
-				if (pow(dist_x,2) + pow(dist_y,2) < .1+2*radius){
+				if (pow(dist_x,2) + pow(dist_y,2) < 1. + 2*pow(radius,2)){
 				       printf("reward at %d %d\n", ip, jp);
 			       	       rew[s][Nactions_src*a + a_s] = 1.;
 				}else{
@@ -236,7 +235,6 @@ int main(int argc, char *argv[]){ //pass NX,NY,vel,epsilon,alpha
 				if (action_value>max_val){
 					max_val = action_value;
 					best_act = a;
-					//if(max_val>0) printf("%d %d %lf\n", s, best_act, max_val);
 				}
 				//store Qs of old state and action taken
 				Qvalues[Nactions_agn*s+a] = action_value;
@@ -248,7 +246,6 @@ int main(int argc, char *argv[]){ //pass NX,NY,vel,epsilon,alpha
 		}
 
 		//attracting points around 0
-//	        printf("before %lf %lf %lf\n", new_values[0],new_values[5],new_values[10]);
 		i=0; j=0;
 		for(jj=-radius;jj<radius+1;jj++){
 			for(ii=-radius;ii<radius+1;ii++){
@@ -257,7 +254,6 @@ int main(int argc, char *argv[]){ //pass NX,NY,vel,epsilon,alpha
 				for(a=0;a<Nactions_src;a++) new_values[ Nactions_src*(NY*ip + jp) + a ] = 0.;
 			}
 		}
-//	        printf("%lf %lf %lf\n", new_values[0],new_values[5],new_values[10]);
 
 		//check
 		max_res = -1;

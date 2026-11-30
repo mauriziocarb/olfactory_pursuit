@@ -74,69 +74,6 @@ int main(int argc,char *argv[]){
   
   //# Episodes when using overlapping cuts of the DNS time series from the 5 source 
   NEpisodes = NEpisodes_in;
-  
-#ifdef GEN_IC
-      //int i=0;
-      //int Nsamples = 10000;
-      //double *init_states = (double *) malloc(6*Nsamples*sizeof(double));
-      //fname="../output/Parameters/" + get_name_params_specific(NEpisodes,run_index) + ".bin";
-      /*while(i<Nsamples){
-        place_source();
-        move_continuous_source(20., true);
-        if(place_agent_from_hits()){
-		init_states[6*i+0] = source.x;
-		init_states[6*i+1] = source.y;
-		init_states[6*i+2] = source.vx;
-		init_states[6*i+3] = source.vy;
-		init_states[6*i+4] = agent.rA.x;
-		init_states[6*i+5] = agent.rA.y;
-		i++;
-	}
-      }*/
-//      Save_binary_double(fname,init_states,Nsamples*6);
-//      free(init_states);
-
-      double *field_Poisson, *field_Tracers;
-      int i,j,k,tm=100;
-
-      field_Poisson = (double *) calloc(NS*tm, sizeof(double));
-      field_Tracers = (double *) calloc(NS*tm, sizeof(double));
-      double tot_Poisson = 0;
-      double tot_Tracers = 0;
-      move_continuous_source(20., true)
-
-      for(t=0;t<tm;t++){
-
-	      for(i=0;i<NX;i++){
-	      for(j=0;j<NY;j++){
-	      double mean=MeanHitRate(source.para,(int) round(source.x),(int) round(source.y), i, j);
-		 nh=rndPoisson(mean);
-		 field_Poisson[NY*(NX*t+i)+j]+=nh;
-		 tot_Poisson+=nh;
-	      }
-	      }
-
-	      move_continuous_source(1, true);
-	      for(k=0;k<N_TRACERS;k++){
-		      i = (int) round(tracers[k].x);
-		      j = (int) round(tracers[k].y);
-		      field_Tracers[NY*(NX*t+i)+j]+=nh;
-		      tot_Tracers+=tracers[k].alive;
-	      }
-      
-      }
-      printf("%lf %lf %lf \n", tot_Poisson, tot_Tracers, tot_Poisson/tot_Tracers);
-      
-      fname="../output/Parameters/field_Poisson_" + get_name_params_specific(NEpisodes,run_index) + ".bin";
-      Save_binary_double(fname,field_Poisson,NS*tm);
-      fname="../output/Parameters/field_Tracers_" + get_name_params_specific(NEpisodes,run_index) + ".bin";
-      Save_binary_double(fname,field_Tracers,NS*tm);
-
-      exit(0);
-
-#endif
-
-
 
   //Start loop over episodes
   iep = 0;
@@ -154,7 +91,7 @@ int main(int argc,char *argv[]){
       cout << agent.rA.x << "   " << agent.rA.y << endl;
 
       //Initialize and renormalize belief
-      init_belief(belief); //uniforme + prop invariante
+      init_belief(belief); //iniform in space * invariant probability for source velocity
       renormalize_belief(belief,agent.rA.x,agent.rA.y,0,agent.vel); //a=4 stands, zero only on square
 
       nh = 1;

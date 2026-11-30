@@ -1,5 +1,5 @@
 #define RT_dt 0.01
-#define V0 1.         //WARNING
+#define V0 1.
 
 //Initialize source position reading it from input file
 void place_source(){
@@ -36,8 +36,6 @@ double MeanHitRate(model_type M,int sx,int sy,int ax,int ay){
     return dt*M.Rate*fac*gsl_sf_bessel_K0(d/M.Lambda)*exp(-ss*dx); //Wind in negative x direction
   else{
 	return 1e8;
-    //fprintf(stderr, "Hit rate not defined on the source!\n");
-    //exit(1);
   }
   
   return 0;
@@ -84,10 +82,6 @@ int move_continuous_source(double TOTAL_TIME, bool check_alive) {
     int steps = (int)(TOTAL_TIME / RT_dt);
     bool stop;
 
-/* 
-    int x0 = round(source.x);
-    int y0 = round(source.y);
-*/
     src_found = 0;
     stop=false;
     t=0;
@@ -169,9 +163,6 @@ int move_continuous_source(double TOTAL_TIME, bool check_alive) {
             printf("tracers alive %d\n", N_tracers_alive);
 	    src_found = 0;
     }
-
-    //source_act = 3*(((int) round(source.x)-x0+NX/2)%NX-NX/2+1) + ((int) round(source.y)-y0+NY/2)%NY-NY/2+1;
-    //printf("source move %d\n", source_act);
 
     return src_found;
 }

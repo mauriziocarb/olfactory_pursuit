@@ -18,11 +18,6 @@ int place_agent_from_hits(){
 	  }
 	}
 
-	/*if(!found){
-		printf("ERROR, no tracer alive at the beginning!\n");
-		exit(17);
-	}*/
-
 	return found;
 }
 
@@ -57,12 +52,6 @@ double ES,ES_nh,SS,EMD,MD,EQvalue;
 int memsize = NS*Nactions_src*sizeof(double);
 
 int actions[Nactions_agt],k,a_same,ap;
-
-/*//collapse belief/////////////////////////////////////////////////
-for(i=0;i<NS*Nactions_src;i++) belief[i] = 0;
-i = Nactions_src*(NY*round(source.x) + round(source.y)) + source_act;
-belief[i] = 1;
-/////////////////////////////////////////////////////////////////*/
 
 pp=(double *) malloc(memsize);
     
@@ -143,18 +132,15 @@ for(a=0;a<Nactions_agt;a++){
             free(pp);
 	    return a;
     }
-#ifdef ENTROT
-    val = ES_nh;
-#elif defined(MDP)
+#ifdef MDP
     val = (1.0-agent.weight)*ES - agent.weight*EQvalue;
-    //JJ[a] = (1.0-agent.weight)*(pow(2,ES-1.0)-0.5) - agent.weight*(NX+NY)*0.5*EQvalue;
 #else
     val = (1.0-agent.weight)*(pow(2,ES-1.0)-0.5) + agent.weight*EMD;
 #endif
 
     } //check on pathologic conditions (BC)
 
-//mau order JJ
+//order JJ
     JJ[a] = val;
     actions[a] = a;
     for(k=a-1;k>=0;k--){

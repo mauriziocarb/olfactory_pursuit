@@ -1,7 +1,7 @@
 //Initialize Belief field
 void init_belief(double *p){
   int i,j,s;
-  double *a,appo; //pert=0.;
+  double *a,appo;
 
     appo = 0.;
     for(i=0;i<NX;i++){
@@ -237,13 +237,7 @@ void init_problem(){
   iread=system(("mkdir -p "+fname).c_str());
   fname="../output/Time_statistics/";
   iread=system(("mkdir -p "+fname).c_str());
-  fname="../output/Concentration/";
-  iread=system(("mkdir -p "+fname).c_str());
-  fname="../output/Likelihood/";
-  iread=system(("mkdir -p "+fname).c_str());
-  fname="../data_hits/";
-  iread=system(("mkdir -p "+fname).c_str());
-
+  
 }
 
 //Deallocate all arrays
@@ -256,25 +250,4 @@ void close_problem(){
   free(bmoments);  
   free(Likelihood);
   free(step_src);
-}
-
-//Compute empirical likelihood from time-averaged hits history
-void compute_empirical_lk(){
-	int it,k;
-	double norm,appo;
-
-	norm=0.;
-	for(it=0;it<tMax;it++){
-	    for(k=0;k<NS;k++){
-    	    appo = ((double) hits[it][k]);//k=NY*i+j
-    	   	emp_lk[k]+=appo;
-    		norm+=appo;
-	    }
-    }
-    
-    norm=1./norm;
-    for(k=0;k<NS;k++)
-        emp_lk[k]*=norm;
-
-    return;
 }

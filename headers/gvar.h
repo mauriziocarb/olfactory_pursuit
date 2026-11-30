@@ -56,9 +56,6 @@ source_type source;
 agent_type agent;
 bool save_params,save_trajs,save_end,save_belief_info;
 
-//Variables for hits from file part
-int **hits;                        //Map of hits from file
-double *emp_lk;                    //Empirical likelihood from time-averaged hits (no DNS)
 vec2d given_rS,given_rA;           //Source position and agent position read from input file
 
 ////for MDP
