@@ -129,7 +129,6 @@ This example corresponds to:
 - Maximum simulation time: `tMax = 10000`.
 - Binary detection (`Nhits = 2`).
 - Source parameters: `Rate = 1`, `Tau = 3`, `Diff = 3`, `Wind = 0`, `Epsilon = 0.98`, `Alpha = 0`.
-- DNS data disabled.
 - Particle threshold: `c_thr = 1`.
 - Temporal overlap: `tOverlap = 3000`.
 - All four output flags enabled.
