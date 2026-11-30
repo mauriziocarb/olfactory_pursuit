@@ -6,7 +6,7 @@ This repository contains the code used to simulate the olfactory search of a mov
 
 ## 1. Compilation
 
-To compile the code, go to the `bin/` directory, edit the `Makefile` to select the desired compilation options and paths, and execute:
+To compile the code, go to the `bin/` directory, edit the `Makefile` to select the desired compilation options and paths (GSL library required), and execute:
 
 ```bash
 make
